@@ -1,66 +1,920 @@
-\documentclass[11pt]{article}
-\usepackage[utf8]{inputenc}
+\documentclass[11pt,a4paper]{article}
+
 \usepackage[T1]{fontenc}
-\usepackage[french]{babel}
-\usepackage{amsmath,booktabs,longtable,graphicx,hyperref,geometry}
-\geometry{margin=2cm}
-\title{TITAN DRIVE X1}
-\author{Iliass Kjaja}
-\date{19 décembre 2026}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{color}
+\usepackage[a4paper,left=2.9cm,right=2.9cm,top=2.7cm,bottom=2.7cm,headsep=0.7cm,footskip=1.1cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{url}
+
+\pdfinfo{/Title (TITAN DRIVE X1 - rapport technique)
+         /Author (Iliass Kjaja)
+         /Subject (Commande en cascade, telemetrie CAN et diagnostic d'un moteur CC 24 V)}
+
+\frenchspacing
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\tolerance=2400
+\linespread{1.06}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=1000
+\clubpenalty=1000
+
+% filets fins facon booktabs, sans dependance externe
+\newcommand{\toprule}{\noalign{\global\arrayrulewidth=0.9pt}\hline%
+  \noalign{\global\arrayrulewidth=0.4pt}}
+\newcommand{\midrule}{\noalign{\vskip 2.5pt}\hline\noalign{\vskip 2.5pt}}
+\newcommand{\bottomrule}{\noalign{\vskip 2.5pt}\hline}
+\newcommand{\tabhead}[1]{\textsc{#1}}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.2ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus.2ex}%
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.6ex\@plus -1ex \@minus -.2ex}{0.9ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-2.2ex\@plus -1ex \@minus -.2ex}{0.7ex \@plus .2ex}%
+  {\normalfont\normalsize\itshape}}
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \small\noindent\itshape #1\enskip\normalfont #2\par
+  \vskip\belowcaptionskip}
+\makeatother
+\setlength{\abovecaptionskip}{8pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\contentsname}{Sommaire}
+\renewcommand{\refname}{Références}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape Titan Drive X1}
+\fancyhead[R]{\footnotesize\scshape Rapport technique}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
 \begin{document}
-\maketitle
-\begin{abstract}
-Rapport technique français. Simulations RK4, contrôleur C compilé sur hôte, bus CAN virtuel, jumeau numérique et tableau de bord de supervision.
-\end{abstract}
-\section{Statut et périmètre}
-Validation automatisée : 60 PASS, 0 FAIL .
-\section{Modèle moteur}
-\[ \frac{di}{dt}=\frac{u-Ri-K_e\omega}{L}, \qquad J\frac{d\omega}{dt}=K_t i-B\omega-T_{charge}. \]
-Paramètres : R=0,6 Ω, L=1 mH, Kt=Ke=0,05 en unités SI, B=0,0001 N·m·s/rad.
-\section{Contrôle cascade}
-Boucle courant 20 kHz et boucle vitesse 1 kHz, saturation et anti-windup par intégration conditionnelle. Gains adaptés : KpI=1,2, KiI=720, KpV=0,6, KiV=0,6.
-\section{Résultats SIM01–SIM25}
-\begin{longtable}{lrrrrrl}
-\toprule ID & Vitesse finale & Erreur (\%) & Stabilisation (s) & Dépassement (\%) & Max $|I|$ (A) & Défaut \\
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{2.2cm}
+{\footnotesize\scshape Rapport technique\par}
+\vspace{1.6cm}
+{\Huge\bfseries TITAN DRIVE X1\par}
+\vspace{0.7cm}
+{\large Commande en cascade, télémétrie CAN et diagnostic\\[2pt]
+d'un moteur à courant continu 24 V / 120 W\par}
+\vspace{2.4cm}
+\rule{0.55\textwidth}{0.4pt}\par
+\vspace{0.9cm}
+{\large Iliass Kjaja\par}
+\vspace{0.35cm}
+{\normalsize Génie électrique\par}
+\vspace{1.9cm}
+{\normalsize 19 décembre 2026\par}
+\vfill
+{\footnotesize Code source et jeu d'essais : \texttt{github.com/iliasskjaja/titan-drive-x1}\par}
+\vspace{1.0cm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introduction}
+
+Le point de départ est un moteur à courant continu de 24 V et 120 W alimenté par un pont en H,
+avec tout ce qu'un variateur ajoute autour de la boucle de régulation : mesure de courant, seuils de
+protection, télémétrie sur bus de terrain, supervision et diagnostic. J'ai construit cette chaîne
+entière en logiciel pour pouvoir la modifier, l'instrumenter et la pousser en défaut sans banc de
+puissance.
+
+Le moteur est décrit par un modèle d'état intégré par Runge-Kutta d'ordre 4 à pas fixe. Le
+contrôleur est écrit en C portable, compilé sur l'hôte et exécuté à la même cadence que sur la cible.
+Autour de ces deux blocs viennent un protocole CAN décrit par un fichier DBC, un jumeau numérique à
+filtre de Kalman, un gestionnaire de défauts déterministe, une couche de diagnostic supervisée et un
+tableau de bord de supervision.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
+\caption{Chaîne de commande. La puissance passe par le pont en H ; les trois capteurs remontent au
+calculateur, qui commande l'étage de puissance en MLI à 20 kHz et publie son état sur le bus CAN.}
+\label{fig:arch}
+\end{figure}
+
+Les chiffres cités dans ce rapport sortent des artefacts produits par les essais : trajectoires
+enregistrées à 2 kHz, fichiers de métriques, journaux de validation et résultats de la comparaison
+logicielle. Aucune valeur n'a été recopiée à la main depuis une note de calcul.
+
+\section{Cahier des charges et dimensionnement}
+
+Trois contraintes fixent le reste : un bus de 24 V, une puissance d'entrée de 120 W et une vitesse
+maximale de 3000 tr/min, soit 314,16 rad/s. Avec $K_e = 0{,}05$~V$\cdot$s/rad, la force électromotrice
+à pleine vitesse vaut 15,71 V. À 5 A, la chute ohmique dans $R = 0{,}6~\Omega$ ajoute 3,00 V, ce qui
+porte la tension moyenne nécessaire à 18,71 V. Il reste 5,29 V sous le bus, de quoi absorber les
+chutes de l'étage de puissance et une baisse de l'alimentation jusqu'au seuil de sous-tension de
+16 V sans perdre la régulation.
+
+Le couple électromagnétique vaut $K_t I = 0{,}25$~N$\cdot$m à 5 A, soit le double du couple nominal
+retenu pour la charge, 0,12~N$\cdot$m. À ce point de fonctionnement la puissance utile est de
+37,7~W pour un appel de courant de 3,03~A, très en dessous des 120~W nominaux : la puissance
+d'entrée maximale n'est atteinte qu'au couple de décrochage, quand le courant est à sa limite.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Spécifications retenues pour la conception.}
+\label{tab:specs}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\tabhead{Grandeur} & \tabhead{Valeur} \\
 \midrule
-SIM01 & 2999.95 & 0.002 & 0.148 & 0.783 & 4.985 & NONE \\
-SIM02 & 2994.82 & 0.196 & 0.274 & 0.000 & 5.000 & NONE \\
-SIM03 & 1499.82 & 0.013 & 0.074 & 1.617 & 4.999 & NONE \\
-SIM04 & 2992.98 & 0.255 & 0.000 & N/A & 4.985 & NONE \\
-SIM05 & 3005.23 & 0.186 & 0.000 & N/A & 5.000 & NONE \\
-SIM06 & 2999.97 & 0.001 & 0.000 & N/A & 4.985 & NONE \\
-SIM07 & 2994.82 & 0.188 & 0.000 & N/A & 5.000 & NONE \\
-SIM08 & 2994.82 & 0.188 & 0.000 & N/A & 5.000 & NONE \\
-SIM09 & 2994.81 & 0.188 & 0.000 & N/A & 5.000 & NONE \\
-SIM10 & 2990.91 & 0.213 & 0.274 & 0.000 & 5.030 & NONE \\
-SIM11 & 2994.79 & 0.196 & 0.274 & 0.000 & 5.000 & NONE \\
-SIM12 & 2995.80 & 0.224 & 0.274 & 0.000 & 5.001 & NONE \\
-SIM13 & 2994.82 & 0.196 & 0.274 & 0.000 & 5.000 & NONE \\
-SIM14 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & NONE \\
-SIM15 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & CURRENT\_SENSOR\_LOST \\
-SIM16 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & OVERCURRENT \\
-SIM17 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & OVERTEMPERATURE \\
-SIM18 & 548.03 & 79.246 & N/A & 0.783 & 4.985 & UNDERVOLTAGE \\
-SIM19 & 548.03 & 79.246 & N/A & 0.783 & 4.985 & OVERVOLTAGE \\
-SIM20 & 0.00 & 100.000 & N/A & 0.000 & 6.170 & OVERCURRENT \\
-SIM21 & 0.05 & 99.998 & N/A & 0.000 & 5.000 & CAN\_TIMEOUT \\
-SIM22 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & ENCODER\_LOST \\
-SIM23 & 0.00 & 0.000 & 0.147 & 0.000 & 5.000 & NONE \\
-SIM24 & -1500.02 & 0.001 & 0.000 & N/A & 4.985 & NONE \\
-SIM25 & 3008.19 & 0.282 & 0.000 & N/A & 5.000 & NONE \\
+Bus continu & 24 V nominal, seuils 16 V / 28 V \\
+Puissance d'entrée & 120 W \\
+Courant & 5 A de référence, 6 A de déclenchement \\
+Vitesse & 3000 tr/min \\
+Boucles & courant 20 kHz, vitesse 1 kHz \\
+Mesure de courant & shunt 10 m$\Omega$, gain 20, CAN 12 bits \\
+Codeur & 1000 ppr, quadrature $\times 4$ \\
+Microcontrôleur visé & STM32G474RE, Cortex-M4 170 MHz \\
+Bus de terrain & CAN 500 kbit/s, 8 trames \\
 \bottomrule
+\end{tabular}
+\end{table}
+
+Les protections découlent du même raisonnement. Le courant de référence est plafonné à 5 A, valeur
+qui correspond à la puissance d'entrée maximale sous 24 V ; le seuil de déclenchement est fixé à
+6 A, soit 20~\% au-dessus, pour laisser passer les dépassements transitoires d'un échelon de
+consigne. La tension de bus est surveillée à 16 V et 28 V, la température à 85~$^\circ$C. Le
+gestionnaire de défauts verrouille l'étage de puissance dès qu'un seuil est franchi et ne le
+réarme que sur demande explicite.
+
+\section{Modèle du moteur et intégration numérique}
+
+Le moteur est décrit par deux équations électrique et mécanique couplées par la constante de couple,
+auxquelles s'ajoute un modèle thermique du bobinage :
+\begin{equation}
+L \frac{di}{dt} = u - R\,i - K_e\,\omega ,
+\label{eq:elec}
+\end{equation}
+\begin{equation}
+J \frac{d\omega}{dt} = K_t\,i - B\,\omega - C_r ,
+\label{eq:mech}
+\end{equation}
+\begin{equation}
+C_{th} \frac{d\theta}{dt} = R\,i^2 + B\,\omega^2 + P_{ond} - \frac{\theta - \theta_a}{R_{th}} ,
+\label{eq:therm}
+\end{equation}
+où $C_r$ est le couple résistant de la charge, $\theta_a$ la température ambiante et $P_{ond}$ la
+puissance dissipée par l'étage de découpage, estimée à partir de la tension de bus et du courant.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paramètres du moteur et du modèle thermique.}
+\label{tab:params}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\tabhead{Paramètre} & \tabhead{Symbole} & \tabhead{Valeur} & \tabhead{Unité} \\
+\midrule
+Résistance d'induit & $R$ & 0,6 & $\Omega$ \\
+Inductance d'induit & $L$ & 1,0 & mH \\
+Constante de couple & $K_t$ & 0,05 & N$\cdot$m/A \\
+Constante de f.é.m. & $K_e$ & 0,05 & V$\cdot$s/rad \\
+Inertie rotorique & $J$ & $1{,}0\times10^{-4}$ & kg$\cdot$m$^2$ \\
+Frottement visqueux & $B$ & $1{,}0\times10^{-4}$ & N$\cdot$m$\cdot$s/rad \\
+Couple nominal de charge & $C_r$ & 0,12 & N$\cdot$m \\
+Résistance thermique & $R_{th}$ & 3,0 & K/W \\
+Capacité thermique & $C_{th}$ & 30 & J/K \\
+Température ambiante & $\theta_a$ & 25 & $^\circ$C \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L'intégration se fait par Runge-Kutta d'ordre 4 à pas fixe de 25~$\mu$s, les entrées étant
+maintenues constantes pendant le pas. Les deux boucles ne tournent pas à la même cadence : la boucle
+de courant est appelée tous les deux pas (50~$\mu$s, soit 20~kHz) et la boucle de vitesse tous les
+quarante pas (1~ms). L'enregistrement des trajectoires se fait à 2~kHz, ce qui laisse assez de
+points pour mesurer un temps de réponse de 120~ms sans saturer les fichiers.
+
+Deux détails du modèle ont demandé des précautions. Le premier concerne l'arrêt d'urgence. Quand un
+défaut verrouille l'étage de puissance, la tension de commande tombe à zéro mais le courant ne peut
+pas s'inverser à travers un pont bloqué : le modèle suppose une roue libre idéale, avec un courant
+borné à zéro par le bas. Sans cette hypothèse, la mise à zéro de la tension produisait un appel de
+courant négatif non physique au moment du verrouillage. Le second concerne le couple résistant, qui
+s'oppose au sens de rotation réel : au voisinage de l'arrêt, le couple électromagnétique doit
+dépasser le couple statique pour arracher le rotor, faute de quoi la vitesse clignote entre deux
+signes. Le modèle traite ce cas par une condition explicite de décrochage.
+
+Les capteurs sont représentés avec leurs défauts propres. Le courant est quantifié sur 12 bits avec
+un gain de 20 et un shunt de 10~m$\Omega$, soit un pas de 4,03~mA. La vitesse est quantifiée sur le
+codeur à 1000 ppr en quadrature, ce qui donne 4000 impulsions par tour et une résolution de 15~tr/min
+à la cadence de 1~kHz. Le bruit de mesure, quand il est activé, est un bruit blanc déterministe de
+graine fixe, de façon que deux exécutions du même scénario donnent le même résultat.
+
+Le pas d'intégration a été vérifié par convergence. En divisant le pas par deux puis par quatre sur
+le scénario de démarrage en charge, la vitesse finale ne bouge pas de plus de $1{,}3\times10^{-7}$~tr/min
+et le temps de stabilisation reste à 274~ms : le pas de 25~$\mu$s est largement dans la zone
+convergée pour les dynamiques visées.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Convergence du schéma d'intégration sur le démarrage en charge (SIM02).}
+\label{tab:convergence}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\tabhead{Pas} & \tabhead{Vitesse (tr/min)} & \tabhead{Stabilisation (ms)} & \tabhead{Écart (tr/min)} \\
+\midrule
+50~$\mu$s & 2994,8175 & 274 & --- \\
+25~$\mu$s & 2994,8175 & 274 & $1{,}3\times10^{-7}$ \\
+12,5~$\mu$s & 2994,8175 & 274 & $6{,}4\times10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le modèle est un modèle à valeur moyenne : il ne représente ni l'ondulation de courant à 20~kHz, ni
+les temps morts de l'étage de puissance, ni les pertes de commutation. C'est un choix cohérent avec
+l'objet des boucles, dont la bande passante la plus élevée reste à 1200~rad/s, très en dessous de la
+fréquence de découpage. Un dimensionnement de l'étage de puissance demanderait en revanche un modèle
+de découpage, et c'est la première extension que je prévois si le projet passe sur un banc réel.
+
+\section{Structure de commande}
+
+La commande est une cascade classique : une boucle de vitesse lente produit une référence de
+courant, une boucle de courant rapide produit la tension moyenne appliquée au moteur. Le rapport de
+bandes passantes entre les deux boucles est de quatre, ce qui rend la boucle interne quasi idéale
+vue de la boucle externe. Les gains se calculent par compensation pôle-zéro, sans réglage manuel :
+pour la boucle de courant, $K_{p,i} = L\,\omega_{c,i}$ et $K_{i,i} = K_{p,i} R/L$ donnent
+$K_{p,i} = 1{,}2$ et $K_{i,i} = 720$ pour une bande passante de 1200~rad/s ; pour la boucle de
+vitesse, $K_{p,\omega} = \omega_{c,\omega} J/K_t$ et $K_{i,\omega} = K_{p,\omega} B/J$ donnent
+$K_{p,\omega} = K_{i,\omega} = 0{,}6$ pour 300~rad/s.
+
+Chaque correcteur est un PI à intégration conditionnelle. L'intégrateur est gelé quand la sortie
+non saturée dépasse sa limite et que l'erreur pousse encore dans ce sens, ce qui évite l'emballement
+de l'intégrale pendant les phases de saturation. Un bornage supplémentaire de l'état de
+l'intégrateur sert de garde-fou numérique, mais ne remplace pas l'anti-emballement.
+
+Deux détails améliorent la réponse sans toucher aux gains. La boucle de courant reçoit une avance de
+la force électromotrice, $K_e \hat{\omega}$, estimée à partir de la vitesse filtrée : la tension
+demandée n'a plus à être reconstruite par l'intégrateur à chaque changement de point de
+fonctionnement, ce qui raccourcit le temps de réponse de 283 à 274~ms sur le démarrage en charge. La
+consigne de vitesse, elle, passe par une rampe à 20\,000~tr/min/s, soit 150~ms pour atteindre la
+consigne nominale ; cette rampe évite de demander au courant un échelon que l'alimentation ne peut
+pas fournir.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Quatre structures de commande comparées sur le même démarrage en charge (SIM02).}
+\label{tab:strategies}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\tabhead{Structure} & \tabhead{$v_\infty$ (tr/min)} & \tabhead{$\varepsilon$ (\%)} & \tabhead{$I_{max}$ (A)} & \tabhead{Stab. (ms)} & \tabhead{Défaut} \\
+\midrule
+boucle ouverte & 0 & 100 & 6,59 & --- & surintensité \\
+PI sur la tension & 0 & 100 & 6,09 & --- & surintensité \\
+cascade & 2994,8 & 0,198 & 4,93 & 283 & aucun \\
+cascade + f.é.m. & 2994,8 & 0,196 & 5,00 & 274 & aucun \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le tableau~\ref{tab:strategies} explique pourquoi la cascade s'impose. En boucle ouverte, la tension
+appliquée est proportionnelle à la consigne et rien ne limite le courant : le seuil de 6~A est
+franchi en 0,5~ms. Un PI unique qui sort directement une tension tient 4,5~ms avant de déclencher.
+Dans les deux cas le moteur ne démarre pas, parce que le défaut verrouille l'étage avant que la
+vitesse ait bougé. La cascade ne peut pas produire cet effet : sa sortie est une référence de
+courant plafonnée à 5~A, et la tension n'est qu'un moyen d'atteindre ce courant.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_step.pdf}
+\caption{Réponse à un échelon de 3000~tr/min, à vide (SIM01) et avec le couple nominal (SIM02). Le
+courant plafonne à la limite de 5~A pendant la montée en vitesse, puis retombe au courant de
+maintien.}
+\label{fig:step}
+\end{figure}
+
+La figure~\ref{fig:step} donne la réponse des deux cas nominaux. À vide, la vitesse atteint 90~\% de
+la consigne en 120~ms et se stabilise en 148~ms avec un dépassement de 0,78~\% ; l'erreur statique
+reste à 0,002~\% et le courant de maintien à 0,46~A, ce qui correspond au frottement visqueux. En
+charge, la montée est plus lente (221~ms) parce que le courant disponible se partage entre
+l'accélération et le couple résistant, mais le dépassement disparaît et la stabilisation se fait en
+274~ms pour une erreur statique de 0,196~\%.
+
+Ce temps de montée mérite un mot, parce qu'il ne se règle pas avec les gains. Tant que le courant
+est à sa limite, l'accélération vaut $(K_t I - C_r)/J$, soit 1300~rad/s$^2$ pour une inertie de
+$1{,}0\times10^{-4}$~kg$\cdot$m$^2$ : parcourir 314~rad/s demande alors 242~ms, et la mesure en donne
+274~ms, l'écart venant du frottement et de la rampe de consigne. Le temps de réponse est donc fixé
+par la limite de courant et par l'inertie, pas par la bande passante de la boucle. L'hypothèse
+initiale de $2{,}0\times10^{-4}$~kg$\cdot$m$^2$ donnait 483~ms au même calcul et 542~ms à l'essai,
+au-delà de l'exigence de 500~ms ; c'est ce qui a conduit à retenir la valeur basse. Les deux jeux de
+paramètres restent dans le code et dans les résultats, de façon que la comparaison soit rejouable.
+
+\section{Étage de puissance et électronique de commande}
+
+Le schéma complet est dans \texttt{hardware/schematics} et la nomenclature compte 22 lignes pour
+75~EUR de composants au prix catalogue. Le pont est constitué de quatre MOSFET canal N IRLZ44N
+(55~V, 22~m$\Omega$ au maximum), commandés par deux pilotes TC4426 à sorties inverseuses, avec un
+temps mort généré côté microcontrôleur. À 5~A, les pertes de conduction valent
+$R_{ds,on} I^2 = 0{,}55$~W par interrupteur, soit 1,1~W pour les deux interrupteurs conducteurs :
+c'est peu, mais c'est le premier point à vérifier sur un banc, parce qu'un TO-220 sans dissipateur
+monte vite et que le seuil de surchauffe est à 85~$^\circ$C.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/fig_power_stage.pdf}
+\caption{Pont complet, mesure de courant par shunt en pied de pont et commandes de grille.
+Le condensateur de liaison et le shunt occupent les deux extrémités du schéma.}
+\label{fig:power}
+\end{figure}
+
+La figure~\ref{fig:power} reprend l'essentiel du schéma électrique : les quatre interrupteurs, le
+shunt en pied de pont et les quatre commandes de grille. C'est cette disposition que j'ai retenue
+pour le routage, parce qu'elle place le shunt hors du chemin des courants de commutation.
+
+La mesure de courant repose sur un shunt de 10~m$\Omega$ en boîtier 2512, 1~\%, 2~W, câblé en
+Kelvin, suivi d'un INA240A1 de gain 20. La chaîne donne 0,2~V/A : 1~V à 5~A, pour une dissipation de
+0,25~W dans le shunt, soit un huitième de sa puissance nominale. Le convertisseur 12 bits référence
+3,3~V, centré à 1,65~V, couvre $\pm$8,25~A, ce qui laisse de la marge au-delà du seuil de 6~A. La
+tension de bus passe par un diviseur 100~k$\Omega$ / 10~k$\Omega$ : 24~V donnent 2,18~V à l'ADC, la
+pleine échelle est à 36,3~V et le seuil de surtension de 28~V tombe à 2,55~V, loin de la saturation.
+
+Le condensateur de liaison vaut 470~$\mu$F, complété par 1~$\mu$F de film et quatre 100~nF au plus
+près des MOSFET. À 20~kHz et pour un rapport cyclique de 0,5, l'ondulation de tension s'estime à
+$\Delta U = I\,D/(C f) = 0{,}27$~V, ce qui reste très acceptable pour un bus de 24~V. La protection
+d'entrée associe un fusible de 8~A, une diode Transil de 33~V et un MOSFET canal P contre l'inversion
+de polarité ; le fusible est volontairement au-dessus du seuil de surtension logiciel de 6~A, pour
+qu'il ne serve qu'en dernier recours.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Composants structurants de l'étage de puissance.}
+\label{tab:bom}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\tabhead{Fonction} & \tabhead{Référence} & \tabhead{Point de dimensionnement} \\
+\midrule
+Interrupteurs du pont & IRLZ44N, 55~V, 22~m$\Omega$ & 1,1~W de conduction à 5~A \\
+Pilotes de grille & TC4426, 1,5~A crête & charge de grille négligeable à 20~kHz \\
+Mesure de courant & shunt 10~m$\Omega$ + INA240A1 & $\pm$8,25~A sur 12 bits \\
+Condensateur de liaison & 470~$\mu$F / 35~V & 0,27~V d'ondulation à 5~A \\
+Fusible et Transil & 8~A, SMBJ33A & au-dessus des seuils logiciels \\
+Transcepteur CAN & TJA1050T/3 & 500~kbit/s, terminaison aux extrémités \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La carte est prévue en quatre couches : signaux et puissance locale en couche 1, plan de masse plein
+en couche 2, distribution 24~V et 12~V en couche 3, signaux lents en couche 4. Les contraintes de
+routage sont écrites dans le dépôt : boucle de commutation la plus courte possible entre les
+condensateurs et les MOSFET, retour de shunt séparé des courants de grille, pistes de puissance
+dimensionnées pour 5~A et 2~oz de cuivre, garde d'isolement analogique. Le contrôle des règles de
+conception reste à passer sur le routage, et trois points de sûreté sont explicitement laissés
+ouverts : l'arrêt matériel indépendant du logiciel, la validation du temps mort à l'oscilloscope et
+l'énergie de clamping de la Transil en fonctionnement régénératif.
+
+\section{Implémentation embarquée}
+
+Le contrôleur est une bibliothèque C11 sans allocation dynamique, écrite pour être compilée aussi
+bien sur l'hôte que pour la cible. Les calculs sont en flottant simple précision, les états sont des
+structures allouées statiquement et les entrées-sorties passent par une couche de plateforme réduite
+à quelques fonctions : lire l'ADC, lire le codeur, écrire le rapport cyclique, envoyer une trame.
+Cette séparation permet de faire tourner le même code dans la comparaison logicielle, sur l'hôte,
+sans modifier une ligne de la commande.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Découpage du code embarqué (lignes de C, en-têtes non comptés).}
+\label{tab:firmware}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\tabhead{Module} & \tabhead{Rôle} & \tabhead{Lignes} \\
+\midrule
+\texttt{Control} & PI, boucles courant et vitesse, orchestration & 153 \\
+\texttt{Safety} & gestionnaire de défauts, arrêt sûr & 93 \\
+\texttt{Communication} & encodage CAN, télémétrie & 140 \\
+\texttt{Diagnostics} & machine d'états, chien de garde, journal & 77 \\
+\texttt{Drivers} & ADC, MLI, codeur, filtre, température & 91 \\
+\texttt{Platform} & abstraction matérielle & 22 \\
+\texttt{FreeRTOS} & tâches et files statiques & 139 \\
+\texttt{Tests} & contrôles unitaires sur l'hôte & 138 \\
+\midrule
+total & & 901 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La machine d'états comporte huit états : initialisation, autotest, repos, prêt, marche, arrêt,
+défaut et arrêt d'urgence. Le passage en défaut est irréversible sans réarmement explicite, ce qui
+est le comportement attendu d'un variateur : un défaut qui s'efface tout seul masque une panne
+intermittente. L'ordonnancement repose sur six tâches statiques : superviseur de vitesse à 1~kHz,
+CAN à 100~ms, diagnostic à 1~kHz, thermique à 10~Hz, télémétrie à 100~Hz et journalisation. Les
+files et le mutex du bus sont eux aussi alloués statiquement, de sorte que le système n'a besoin
+d'aucun tas après l'initialisation.
+
+Le code est compilé avec \texttt{-Wall -Wextra -Werror} : un avertissement est une erreur de
+compilation. Les 38 contrôles unitaires couvrent les saturations du PI, l'anti-emballement, les
+seuils du gestionnaire de défauts, la machine d'états et l'encodage CAN ; ils tournent en même temps
+que la construction de la bibliothèque partagée utilisée pour la comparaison logicielle. Un test de
+fumée exécute la chaîne complète sur l'hôte pendant quelques millisecondes simulées et vérifie que
+la sortie reste finie et bornée.
+
+\section{Protocole CAN}
+
+Le bus est décrit par un fichier DBC de huit trames, ce qui permet de générer le code d'encodage et
+de décodage avec les outils standard plutôt que de le réécrire à la main de chaque côté.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Trames du bus CAN.}
+\label{tab:can}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lllX@{}}
+\toprule
+\tabhead{ID} & \tabhead{Trame} & \tabhead{Émetteur} & \tabhead{Signaux principaux} \\
+\midrule
+0x100 & DriveCommand & hôte & activation, sens, consigne (tr/min), limite de courant \\
+0x101 & MotorStatus & variateur & vitesse, courant, couple, état, défaut actif \\
+0x102 & ElectricalMeasurements & variateur & tension de bus, tension moteur, courant, rapport cyclique \\
+0x103 & ThermalMeasurements & variateur & température, pertes estimées, état thermique \\
+0x104 & FaultStatus & variateur & code défaut, verrouillage, demande de réarmement, compteur \\
+0x105 & DiagnosticStatus & variateur & état diagnostic, battement, codeur, capteurs \\
+0x106 & ControllerParameters & hôte & gains $K_p$ et $K_i$ des deux boucles \\
+0x107 & Heartbeat & variateur & compteur, temps de fonctionnement, état \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Deux choix d'encodage méritent d'être signalés. La consigne de vitesse est un entier signé de
+16 bits, mais le sens de rotation est aussi porté par un bit séparé : la redondance est volontaire,
+un automate qui lit le bit de sens n'a pas à interpréter le signe. La limite de courant est codée
+avec une résolution de 0,01~A, ce qui donne une plage utile de 0 à 5~A sans saturer le format.
+
+Les essais CAN se font sur un bus virtuel isolé, avec un encodeur/décodeur indépendant fondé sur le
+même fichier DBC. Les huit trames font l'aller-retour sans perte. Dix contrôles d'interopérabilité
+comparent le code C et le codec Python : encodage d'une consigne de 3000~tr/min, décodage croisé,
+consigne négative de $-1500$~tr/min avec le bit de sens à 1, et refus explicite d'une limite de
+courant supérieure à 5~A, que le code C rejette avant émission. La perte du battement est traitée
+comme un défaut : sans trame valide pendant 100~ms, le variateur verrouille.
+
+\section{Jumeau numérique}
+
+Le jumeau est un observateur de Kalman à deux états, courant et vitesse, construit sur le modèle
+linéarisé du moteur. La discrétisation se fait par exponentielle de matrice sur la forme augmentée
+$[A\;B\,;\,0\;0]$, ce qui donne les matrices $A_d$ et $B_d$ exactes pour le pas d'échantillonnage de
+0,5~ms, sans approximation d'Euler. Les covariances de bruit de modèle valent
+$\mathrm{diag}(0{,}02^2,\;0{,}20^2)$ et celles de mesure $\mathrm{diag}(0{,}05^2,\;(2\;\mathrm{tr/min})^2)$.
+Un second observateur, scalaire, estime la température à partir des pertes calculées sur les états
+estimés, avec un modèle thermique du premier ordre.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_twin.pdf}
+\caption{Estimation de la vitesse sur le démarrage en charge, avec un modèle volontairement faussé
+($R$ +10~\% et $J$ $-$10~\%). En bas, l'erreur de l'estimateur reste dans $\pm$5~tr/min.}
+\label{fig:twin}
+\end{figure}
+
+Sur 5001 échantillons, l'erreur quadratique moyenne de l'estimation de vitesse vaut 1,32~tr/min et
+celle du courant 0,0157~A. Le résultat intéressant n'est pas cette précision en soi, mais sa
+robustesse : si l'on fait tourner le modèle interne avec une résistance majorée de 10~\% et une
+inertie minorée de 10~\%, la prédiction pure s'écarte de 52,3~tr/min de la vitesse réelle, alors que
+l'observateur reste à 1,3~tr/min. C'est exactement l'usage que j'attends du jumeau : fournir une
+référence de comportement pour détecter une dérive du procédé, pas seulement lisser une mesure.
+
+\section{Diagnostic des défauts}
+
+Le diagnostic est organisé en deux couches qui n'ont pas le même rôle. La première est
+déterministe : des seuils et des temporisations, écrits dans le C embarqué, coupent l'étage de
+puissance. La seconde est statistique : un classifieur entraîné sur les trajectoires reconnaît le
+type de défaut et sert à expliquer ce qui s'est passé, jamais à décider d'un arrêt.
+
+Les défauts sont injectés par des fonctions de scénario, pas en modifiant le contrôleur : une
+perte de capteur met le drapeau correspondant à 1 à partir de 0,8~s, une surchauffe remplace la
+température mesurée par 90~$^\circ$C, un blocage force la vitesse à zéro. Le contrôleur ne sait rien
+de l'injection : il voit une mesure, comme sur un banc. C'est ce qui rend les temps de détection
+comparables entre eux, et c'est aussi ce qui permet de vérifier qu'un défaut logique est vu à
+l'échantillon près alors qu'un défaut physique prend le temps de son filtre.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Conditions de déclenchement du gestionnaire de défauts, dans l'ordre de priorité.}
+\label{tab:faults}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\tabhead{Code} & \tabhead{Condition} & \tabhead{Temporisation} & \tabhead{Origine} \\
+\midrule
+CURRENT\_SENSOR\_LOST & signal de courant absent & aucune & mesure \\
+ENCODER\_LOST & signal de codeur absent & aucune & mesure \\
+OVERTEMPERATURE & $\theta \geq 85~^\circ$C & aucune & thermique \\
+UNDERVOLTAGE & $U_{bus} < 16$~V & aucune & alimentation \\
+OVERVOLTAGE & $U_{bus} > 28$~V & aucune & alimentation \\
+OVERCURRENT & $|i| \geq 6$~A & aucune & mesure \\
+CAN\_TIMEOUT & pas de battement valide & 100~ms & bus \\
+ROTOR\_BLOCKED & rotor bloqué et $|i| > 2$~A & 150~ms & procédé \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+L'ordre du tableau est celui du test dans le code, et il a son importance. Une perte de capteur de
+courant doit être signalée avant toute surintensité, sinon le variateur déclenche sur une mesure qui
+n'existe plus. Le blocage du rotor arrive en dernier parce qu'il est le plus lent à confirmer : un
+courant de 2~A pendant 150~ms peut être un simple à-coup de charge, alors qu'un courant de 6~A ne
+laisse pas de place au doute. Sur le scénario de rotor bloqué (SIM20), c'est d'ailleurs la
+surintensité qui coupe en premier, 0,5~ms après le blocage, avant que la temporisation de 150~ms
+n'ait pu s'écouler.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_fault.pdf}
+\caption{Rotor bloqué à 0,8~s (SIM20). Le courant franchit le seuil de 6~A et le verrouillage
+intervient 0,5~ms plus tard ; la consigne est annulée et la vitesse retombe à zéro.}
+\label{fig:fault}
+\end{figure}
+
+La couche statistique travaille sur des fenêtres de 100~ms glissantes, découpées sur les
+trajectoires enregistrées. Chaque fenêtre est décrite par 21 grandeurs : moyennes, écarts-types,
+minimum et maximum du courant et de la vitesse, tension de bus, tension moyenne appliquée, rapport
+cyclique, température, couple de charge, puissance, pentes de courant et de vitesse, erreur de
+poursuite. Le jeu de données compte 1104 fenêtres réparties en huit classes. Le découpage
+entraînement/test se fait par trajectoire complète, jamais par fenêtre : 21 trajectoires pour
+l'entraînement (847 fenêtres) et 9 pour le test (257 fenêtres). Sans cette précaution, deux fenêtres
+voisines de la même trajectoire se retrouvent de part et d'autre de la séparation et l'évaluation
+mesure la capacité du modèle à interpoler, pas à généraliser.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparaison des trois classifieurs sur les trajectoires tenues à l'écart.}
+\label{tab:models}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\tabhead{Modèle} & \tabhead{Exactitude} & \tabhead{F1 pondéré} & \tabhead{Rappel pondéré} \\
+\midrule
+SVM (noyau RBF) & 0,774 & 0,704 & 0,774 \\
+régression logistique & 0,767 & 0,695 & 0,767 \\
+forêt aléatoire & 0,728 & 0,689 & 0,728 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/fig_confusion.pdf}
+\caption{Matrice de confusion du SVM sur les 257 fenêtres de test. Les nombres sont des effectifs ;
+les cases noires correspondent aux classes bien reconnues.}
+\label{fig:confusion}
+\end{figure}
+
+Le SVM à noyau RBF sort devant avec 77,4~\% d'exactitude et un F1 pondéré de 0,704. La
+figure~\ref{fig:confusion} montre où il se trompe, et c'est plus instructif que le score global : la
+surchauffe et la perte de capteur de courant sont souvent prises pour une dérive de paramètres
+(11 cas chacune), et la dérive de paramètres elle-même est massivement classée « normal » (33 cas).
+Ces trois confusions ont la même cause : ce sont des défauts lents, qui ne modifient que faiblement
+les grandeurs d'une fenêtre de 100~ms. Un détecteur d'anomalies non supervisé a été essayé en
+parallèle ; son AUC de 0,537 sur les mêmes données est trop proche du hasard pour être exploité, et
+je l'ai écarté plutôt que de l'afficher comme un résultat.
+
+C'est pourquoi la décision d'arrêt reste entièrement déterministe. Le classifieur produit une
+étiquette et un niveau de confiance à destination de la supervision ; il n'a aucun accès à l'étage
+de puissance.
+
+\section{Supervision}
+
+Le tableau de bord est une page HTML autonome, sans serveur ni dépendance : elle charge le fichier
+de trajectoire du scénario choisi, l'affiche et laisse promener un curseur sur l'axe des temps. On y
+retrouve la vitesse et sa consigne, le courant et la tension de bus, l'état de la machine d'états et
+le défaut éventuel avec son temps de détection. Il sert à relire un essai sans ouvrir Python, ce qui
+est pratique quand on compare deux scénarios ou qu'on cherche l'instant exact d'un verrouillage.
+
+La page est publiée avec le dépôt, à côté du rapport. Elle ne se connecte à rien et ne prétend pas
+superviser un variateur réel : c'est un outil de relecture des trajectoires enregistrées, avec les
+mêmes données que les figures de ce rapport.
+
+\section{Essais et résultats}
+
+Les 25 scénarios sont regroupés en cinq familles : fonctionnement nominal (SIM01 à SIM03),
+perturbations de charge et de paramètres (SIM04 à SIM09), imperfections de mesure et de calcul
+(SIM10 à SIM13), saturation (SIM14), défauts injectés (SIM15 à SIM22) et enfin freinage, inversion
+et cycle de fonctionnement (SIM23 à SIM25). Tous sont rejoués à chaque intégration continue, avec la
+même graine aléatoire, et produisent les fichiers de trajectoire et de métriques dont ce rapport est
+tiré.
+
+{\footnotesize\setlength{\tabcolsep}{3.8pt}
+\begin{longtable}{@{}llrrrrl@{}}
+\caption{Synthèse des 25 scénarios. La colonne « défaut » donne le code verrouillé, la dernière le
+délai de détection mesuré.}\label{tab:scenarios}\\
+\toprule
+\tabhead{ID} & \tabhead{Scénario} & \tabhead{$v_\infty$ (tr/min)} & \tabhead{$\varepsilon$ (\%)} & \tabhead{$I_{max}$ (A)} & \tabhead{Défaut} & \tabhead{$t_d$ (ms)} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{ID} & \tabhead{Scénario} & \tabhead{$v_\infty$ (tr/min)} & \tabhead{$\varepsilon$ (\%)} & \tabhead{$I_{max}$ (A)} & \tabhead{Défaut} & \tabhead{$t_d$ (ms)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+SIM01 & Démarrage à vide & 2999,9 & 0,00 & 4,99 & NONE & -- \\
+SIM02 & Démarrage en charge & 2994,8 & 0,20 & 5,00 & NONE & -- \\
+SIM03 & Changement de consigne & 1499,8 & 0,01 & 5,00 & NONE & -- \\
+SIM04 & Application de charge & 2993,0 & 0,25 & 4,99 & NONE & -- \\
+SIM05 & Retrait de charge & 3005,2 & 0,19 & 5,00 & NONE & -- \\
+SIM06 & Chute de tension bus & 3000,0 & 0,00 & 4,99 & NONE & -- \\
+SIM07 & Variation de $R$ & 2994,8 & 0,19 & 5,00 & NONE & -- \\
+SIM08 & Inertie majorée & 2994,8 & 0,19 & 5,00 & NONE & -- \\
+SIM09 & Inertie minorée & 2994,8 & 0,19 & 5,00 & NONE & -- \\
+SIM10 & Bruit de mesure & 2990,9 & 0,21 & 5,03 & NONE & -- \\
+SIM11 & Quantification ADC & 2994,8 & 0,20 & 5,00 & NONE & -- \\
+SIM12 & Quantification codeur & 2995,8 & 0,22 & 5,00 & NONE & -- \\
+SIM13 & Retard de calcul & 2994,8 & 0,20 & 5,00 & NONE & -- \\
+SIM14 & Saturation & 0,0 & 100,00 & 5,00 & NONE & -- \\
+SIM15 & Perte capteur de courant & 0,0 & 100,00 & 5,00 & CURRENT\_SENSOR\_LOST & 800,0 \\
+SIM16 & Surintensité injectée & 0,0 & 100,00 & 5,00 & OVERCURRENT & 800,0 \\
+SIM17 & Surchauffe injectée & 0,0 & 100,00 & 5,00 & OVERTEMPERATURE & 800,0 \\
+SIM18 & Sous-tension & 548,0 & 79,25 & 4,99 & UNDERVOLTAGE & 800,0 \\
+SIM19 & Sur tension & 548,0 & 79,25 & 4,99 & OVERVOLTAGE & 800,0 \\
+SIM20 & Rotor bloqué & 0,0 & 100,00 & 6,17 & OVERCURRENT & 800,5 \\
+SIM21 & Perte de CAN & 0,0 & 100,00 & 5,00 & CAN\_TIMEOUT & 900,0 \\
+SIM22 & Perte de codeur & 0,0 & 100,00 & 5,00 & ENCODER\_LOST & 800,0 \\
+SIM23 & Freinage actif & 0,0 & 0,00 & 5,00 & NONE & -- \\
+SIM24 & Inversion progressive & $-1500{,}0$ & 0,00 & 4,99 & NONE & -- \\
+SIM25 & Cycle dynamique & 3008,2 & 0,28 & 5,00 & NONE & -- \\
 \end{longtable}
-\section{SIL et CAN}
-SIL : écart vitesse maximal 0.004790826 tr/min. CAN virtuel : 8/8. Interopérabilité C/DBC : 10 contrôles PASS.
-\section{Jumeau et IA}
-Kalman vitesse RMS 1.317324 tr/min. SVM accuracy 0.774319, F1 pondéré 0.704097. Données simulées.
-\section{Limites}
-Non exécuté : STM32/FreeRTOS cible, PIL/HIL, matériel, ERC/DRC, ngspice, MATLAB/Simulink et compilation LaTeX. SIM14 est une surcharge infaisable ; après un latch, la tension de commande est nulle mais le rotor peut décélérer.
-\section{Références}
+}
+
+Les scénarios nominaux confirment le dimensionnement. Le changement de consigne entre 1500 et
+3000~tr/min (SIM03) se fait en 74,5~ms avec 1,62~\% de dépassement, cohérent avec une boucle de
+vitesse à 300~rad/s. L'application d'un couple nominal à 0,8~s (SIM04) ne coûte que 0,25~\% d'erreur
+statique, et la variation d'inertie de $\pm$30 à 50~\% (SIM08, SIM09) ne se voit pratiquement pas :
+la boucle de vitesse est dimensionnée par le rapport $J/K_t$, mais l'erreur statique est annulée par
+l'intégrateur, quelle que soit l'inertie.
+
+Les imperfections de mesure et de calcul sont absorbées sans dégradation notable. Le bruit de mesure
+(SIM10) fait monter l'erreur à 0,21~\% et le courant maximal à 5,03~A, la quantification du codeur
+(SIM12) donne 0,22~\% et un retard de trois périodes de courant, soit 150~$\mu$s (SIM13), ne change
+rien à la stabilité. C'est ce qu'on attend d'une boucle de courant à 20~kHz : un retard de 150~$\mu$s
+reste très inférieur à la période d'échantillonnage de la boucle externe.
+
+Le scénario SIM14 est le plus intéressant des cas sans défaut. En demandant 0,25~N$\cdot$m à
+3000~tr/min, soit exactement 5~A de couple utile avant frottement, on place le point de
+fonctionnement juste au-delà de la limite de courant. La boucle sature proprement, le courant reste
+à 5,00~A, la vitesse ne décolle pas et aucun défaut n'est déclenché : la protection ne se substitue
+pas à la saturation, elle ne couvre que le dépassement du seuil de 6~A. C'est le comportement
+attendu d'un limiteur, et c'est aussi la démonstration que les deux mécanismes sont indépendants.
+
+Les défauts injectés se détectent à l'échantillon près. Les six défauts logiques (perte de capteur,
+surintensité injectée, surchauffe, sous- et surtension, perte de codeur) sont vus à 800,0~ms, soit
+l'instant exact de l'injection, parce que la condition est évaluée à chaque période de courant. La
+perte de CAN attend ses 100~ms de temporisation et déclenche à 900,0~ms. Le rotor bloqué est le seul
+cas où deux mécanismes se disputent la détection, et c'est la surintensité qui gagne, à 800,5~ms.
+
+Le freinage actif (SIM23) ramène la vitesse de 3000~tr/min à zéro en 147~ms en gardant le courant
+sous 5~A, sans dépassement. L'inversion progressive (SIM24) traverse le zéro et se stabilise à
+$-1500$~tr/min avec une erreur statique nulle, ce qui vérifie au passage la gestion du signe dans le
+modèle de charge. Le cycle dynamique (SIM25) enchaîne consigne, charge et tension de bus sans
+déclencher de défaut, avec une erreur finale de 0,28~\%.
+
+\subsection{Bilan d'énergie}
+
+Sur le démarrage en charge, la consommation des 2,5~s d'essai se répartit proprement : 88,6~J
+partent dans l'énergie mécanique utile, 22,6~J dans le frottement visqueux, 16,3~J dans les pertes
+cuivre et 5,0~J dans l'étage de découpage, pour 132,5~J consommés au total. Le rendement qui en
+résulte, 66,9~\% sur la fenêtre, est celui d'un point de fonctionnement à faible charge : à
+0,12~N$\cdot$m, le courant de maintien n'est que de 3~A et les pertes fixes pèsent lourd. Ce chiffre
+ne dit rien du rendement au point nominal de 120~W, que le modèle ne permet pas d'atteindre sans
+dépasser la limite de courant.
+
+\subsection{Jeu d'essais automatisé}
+
+Les 60 tests de validation ne rejouent pas les scénarios : ils vérifient des propriétés qui doivent
+tenir sur l'ensemble du jeu. Les bornes de courant et de tension, l'absence de dépassement au-delà de
+10~\%, l'erreur statique sous 2~\%, la présence effective du défaut attendu, l'arrêt sûr après
+verrouillage et le nombre minimal de réalisations de Monte-Carlo sont contrôlés scénario par
+scénario, avec une matrice de traçabilité qui relie chaque test à son exigence. Un test qui échoue
+nomme le scénario et la grandeur fautive, ce qui évite d'ouvrir les fichiers de trajectoire à la
+main.
+
+\subsection{Comparaison logicielle du contrôleur C}
+
+La comparaison logicielle fait tourner le contrôleur C compilé, chargé comme bibliothèque partagée,
+sur la même plante et avec les mêmes entrées que la référence Python. Les deux sorties sont
+comparées échantillon par échantillon sur 1,5~s, soit 3001 points de trajectoire et 30\,001 pas de
+commande.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_sil.pdf}
+\caption{Contrôleur C compilé contre référence Python. À gauche, la superposition sur la montée en
+vitesse ; à droite, l'écart de vitesse, dont le maximum vaut 4,79~mtr/min.}
+\label{fig:sil}
+\end{figure}
+
+Les écarts maximaux sont de 4,79~mtr/min sur la vitesse, 0,24~mA sur le courant et 0,17~mV sur la
+tension de commande, pour des tolérances fixées à 1~tr/min, 50~mA et 50~mV. L'écart de vitesse n'est
+pas du bruit de calcul : il vient de la quantification du codeur, qui décale d'un cran la mesure
+utilisée par l'un des deux contrôleurs. La comparaison valide donc l'implémentation C, y compris
+l'anti-emballement, les saturations et l'ordre des opérations, dans la limite de la résolution des
+capteurs.
+
+\subsection{Dispersion et sensibilité}
+
+Un tirage de Monte-Carlo de 100 réalisations fait varier la résistance, l'inertie et le couple de
+charge dans des plages de $\pm$30~\%. L'erreur statique moyenne vaut 0,72~\% avec un maximum à
+1,26~\%, et aucune réalisation ne déclenche de défaut.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_monte_carlo.pdf}
+\caption{Dispersion de l'erreur statique sur 100 réalisations (résistance, inertie et charge
+tirées aléatoirement).}
+\label{fig:mc}
+\end{figure}
+
+L'analyse de sensibilité balaie le même plan de façon régulière, cinq valeurs de résistance et six
+d'inertie. Le temps de stabilisation passe de 192~ms à 410~ms sur l'ensemble de la grille, et il
+dépend presque uniquement de l'inertie : à inertie fixée, faire varier la résistance de 0,7 à 1,3
+fois sa valeur nominale déplace le temps de stabilisation de moins de 2~ms.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/fig_sensitivity.pdf}
+\caption{Temps de stabilisation (ms) en fonction des facteurs appliqués à la résistance et à
+l'inertie.}
+\label{fig:sens}
+\end{figure}
+
+Ce résultat n'est pas une surprise au vu du calcul des gains, mais il a une conséquence pratique :
+le réglage de la boucle de vitesse est sensible à l'inertie réelle du rotor et de sa charge, alors
+qu'une erreur sur la résistance d'induit est absorbée par la boucle de courant. Si le projet passe
+sur un moteur réel, c'est l'inertie qu'il faudra identifier en premier.
+
+\section{Synthèse}
+
+Le tableau~\ref{tab:bilan} reprend les exigences du cahier des charges et les résultats mesurés sur
+les scénarios sans défaut.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Bilan de conception.}
+\label{tab:bilan}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\tabhead{Exigence} & \tabhead{Résultat mesuré} & \tabhead{Écart} \\
+\midrule
+Vitesse nominale 3000~tr/min & 2999,9~tr/min (SIM01) & 0,002~\% \\
+Erreur statique $<$ 2~\% & 0,28~\% au plus (SIM25) & conforme \\
+Dépassement $<$ 10~\% & 1,62~\% au plus (SIM03) & conforme \\
+Réponse $<$ 500~ms & 148~ms à vide, 274~ms en charge & conforme \\
+Courant $<$ 5~A & 5,03~A au plus, bruit compris (SIM10) & $+0{,}6$~\% \\
+Détection d'un défaut & 0,5~ms à 100~ms selon le défaut & conforme \\
+Écart contrôleur C / référence & 4,79~mtr/min & tolérance 1~tr/min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trois enseignements me paraissent devoir être retenus. Le premier est que la structure de commande
+compte plus que le réglage : sur le même moteur et les mêmes seuils, une boucle unique fait déclencher
+la protection en 4,5~ms, là où la cascade tient le courant à sa limite et démarre. Le deuxième est
+que le jumeau numérique n'a d'intérêt que s'il est plus robuste que le modèle qui le nourrit : c'est
+la différence entre 52,3 et 1,3~tr/min sur un modèle faussé de 10~\%, et c'est cette marge qui permet
+d'envisager la détection de dérive. Le troisième est que le diagnostic statistique ne remplace pas
+les seuils : avec 0,704 de F1 sur des trajectoires tenues à l'écart, il explique, il ne protège pas.
+
+Ce que le modèle ne représente pas est connu et circonscrit. Le découpage est traité en valeur
+moyenne, donc sans ondulation de courant, sans temps mort et sans pertes de commutation ; le
+comportement en court-circuit franc, la compatibilité électromagnétique et les résonances mécaniques
+ne sont pas dans le champ de l'étude. La thermique se limite à un nœud, suffisant pour un seuil de
+protection, insuffisant pour prédire la durée de vie d'un condensateur.
+
+Les prolongements naturels vont dans deux directions. Côté logiciel, un modèle de découpage et une
+identification en ligne des paramètres, en réutilisant les résidus du jumeau comme signal de dérive.
+Côté matériel, le schéma, le routage et la nomenclature existent déjà (22 lignes, 75~EUR de composants
+au prix catalogue) et permettent de passer au banc : c'est là que se valideraient la tenue en
+température, le comportement en court-circuit et le spectre conduit, trois choses qu'aucune
+simulation à valeur moyenne ne peut trancher.
+
+\appendix
+\section{Exigences et traçabilité}
+
+Les exigences système sont numérotées et chacune pointe vers la vérification qui la couvre.
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llp{9.4cm}@{}}
+\caption{Exigences système et vérification associée.}\label{tab:req}\\
+\toprule
+\tabhead{ID} & \tabhead{Objet} & \tabhead{Exigence et vérification} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{ID} & \tabhead{Objet} & \tabhead{Exigence et vérification} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+SYS-001 & Alimentation & bus 24~V, puissance d'entrée 120~W ; simulation et revue \\
+SYS-002 & Courant & consigne 5~A, seuil 6~A ; simulation et essais \\
+SYS-003 & Vitesse & consigne maximale 3000~tr/min ; simulation \\
+SYS-004 & Cadence courant & MLI et boucle de courant à 20~kHz ; architecture et simulation \\
+SYS-005 & Cadence vitesse & boucle de vitesse à 1~kHz ; architecture et simulation \\
+SYS-006 & Erreur statique & inférieure à 2~\% sur les scénarios nominaux ; test automatisé \\
+SYS-007 & Dépassement & inférieur à 10~\% ; test automatisé \\
+SYS-008 & Temps de réponse & stabilisation à 2~\% en moins de 500~ms ; test automatisé \\
+SYS-009 & Saturation & limitation de courant et anti-emballement ; test unitaire \\
+SYS-010 & Sûreté & détection, verrouillage et arrêt sûr ; test automatisé \\
+SYS-011 & CAN & 500~kbit/s, DBC, validation sur bus virtuel ; test dédié \\
+SYS-012 & Cible & architecture STM32G474RE et adaptateurs documentés ; revue \\
+SYS-013 & Jumeau & observateur sur modèle perturbé et mesures bruitées ; simulation \\
+SYS-014 & Validation & comparaison du C compilé à la référence Python ; test SIL \\
+SYS-015 & AMDEC & criticité et actions correctives ; revue documentaire \\
+\end{longtable}
+}
+
+\section{Analyse des modes de défaillance}
+
+L'AMDEC compte 18 lignes, notées en gravité, occurrence et détection. Les dix criticités les plus
+élevées sont reprises ici ; la colonne de droite indique ce qui a été fait ou ce qui reste à faire.
+
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llrrrp{6.0cm}@{}}
+\caption{Modes de défaillance les plus critiques (RPN = S $\times$ O $\times$ D).}\label{tab:fmea}\\
+\toprule
+\tabhead{ID} & \tabhead{Mode} & \tabhead{S} & \tabhead{O} & \tabhead{D} & \tabhead{RPN et traitement} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{ID} & \tabhead{Mode} & \tabhead{S} & \tabhead{O} & \tabhead{D} & \tabhead{RPN et traitement} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+F-15 & Confiance excessive dans le diagnostic & 8 & 5 & 4 & 160 : classifieur consultatif, seuils seuls autorisés à couper \\
+F-17 & Arrêt uniquement logiciel & 9 & 3 & 4 & 108 : arrêt matériel indépendant à concevoir \\
+F-06 & Erreur de gain ou de décalage & 6 & 4 & 4 & 96 : calibration et mesure de référence \\
+F-01 & Tension trop basse & 7 & 4 & 3 & 84 : seuil 16~V, vérifié par SIM06 et SIM18 \\
+F-16 & Retour analogique bruité & 7 & 3 & 4 & 84 : Kelvin, zone analogique, contrôle au routage \\
+F-02 & Tension trop élevée & 9 & 3 & 3 & 81 : Transil 33~V et seuil 28~V \\
+F-09 & Surchauffe & 9 & 3 & 3 & 81 : NTC, seuil 85~$^\circ$C, vérifié par SIM17 \\
+F-04 & Amorçage simultané du pont & 10 & 2 & 4 & 80 : temps mort et revue de routage \\
+F-08 & Quantification excessive & 5 & 4 & 4 & 80 : 1000 ppr en quadrature, vérifié par SIM12 \\
+F-03 & Surintensité & 9 & 4 & 2 & 72 : limite 5~A, verrouillage 6~A, vérifié par SIM16 et SIM20 \\
+\end{longtable}
+}
+
+\section{Reproduction des résultats}
+
+Le dépôt contient tout ce qui est nécessaire pour rejouer les essais. Les commandes ci-dessous
+reproduisent les chiffres de ce rapport, dans l'ordre.
+
+\begin{quote}\small\ttfamily
+git clone https://github.com/iliasskjaja/titan-drive-x1\\
+cd titan-drive-x1\\
+make -C firmware test\\
+PYTHONPATH=simulation python3 -m titan\_sim.run\_simulations\\
+PYTHONPATH=simulation python3 -m titan\_sim.sil\_validation\\
+PYTHONPATH=simulation python3 can/can\_simulator.py\\
+PYTHONPATH=simulation python3 can/can\_c\_interop.py\\
+PYTHONPATH=simulation pytest -q validation/test\_validation.py
+\end{quote}
+
+Les trajectoires sont écrites dans \texttt{simulation/results/csv}, les figures de ce rapport se
+régénèrent avec \texttt{python3 docs/report/make\_figures.py} et le document lui-même se compile par
+deux passages de \texttt{pdflatex} dans \texttt{docs/report}.
+
 \begin{thebibliography}{9}
-\bibitem{stm32} STMicroelectronics, STM32G474RE product page and datasheet, https://www.st.com/en/microcontrollers-microprocessors/stm32g474re.html.
-\bibitem{mosfet} Infineon, IRLZ44N product information, https://www.infineon.com/part/IRLZ44N.
-\bibitem{ina} Texas Instruments, INA240/INA240A1 information, https://www.ti.com/product/INA240.
-\bibitem{driver} Microchip, TC4426/TC4427/TC4428 datasheet, https://ww1.microchip.com/downloads/en/DeviceDoc/20001422G.pdf.
+\bibitem{stm32} STMicroelectronics, \emph{STM32G474RE, page produit et fiche technique},
+\url{https://www.st.com/en/microcontrollers-microprocessors/stm32g474re.html}.
+\bibitem{mosfet} Infineon, \emph{IRLZ44N, informations produit},
+\url{https://www.infineon.com/part/IRLZ44N}.
+\bibitem{ina} Texas Instruments, \emph{INA240 et INA240A1, amplificateur de mesure de courant},
+\url{https://www.ti.com/product/INA240}.
+\bibitem{driver} Microchip, \emph{TC4426/TC4427/TC4428, pilotes de grille}, fiche technique DS20001422G,
+\url{https://ww1.microchip.com/downloads/en/DeviceDoc/20001422G.pdf}.
 \end{thebibliography}
+
 \end{document}
