@@ -2,7 +2,7 @@
   {
     "scenario": "SIM01",
     "name": "No-load start",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -15,7 +15,7 @@
   {
     "scenario": "SIM02",
     "name": "Loaded start",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -28,7 +28,7 @@
   {
     "scenario": "SIM03",
     "name": "Reference changes",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -41,7 +41,7 @@
   {
     "scenario": "SIM04",
     "name": "Load application",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -54,7 +54,7 @@
   {
     "scenario": "SIM05",
     "name": "Load removal",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -67,7 +67,7 @@
   {
     "scenario": "SIM06",
     "name": "Bus voltage drop",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -80,7 +80,7 @@
   {
     "scenario": "SIM07",
     "name": "Resistance variation",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -93,7 +93,7 @@
   {
     "scenario": "SIM08",
     "name": "Inertia increase",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -106,7 +106,7 @@
   {
     "scenario": "SIM09",
     "name": "Inertia decrease",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -119,7 +119,7 @@
   {
     "scenario": "SIM10",
     "name": "Measurement noise",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -132,7 +132,7 @@
   {
     "scenario": "SIM11",
     "name": "ADC quantization",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -145,7 +145,7 @@
   {
     "scenario": "SIM12",
     "name": "Encoder quantization",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -158,7 +158,7 @@
   {
     "scenario": "SIM13",
     "name": "Computation delay",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -270,7 +270,7 @@
     "final_speed_rpm": 0.0477624876240197,
     "final_current_A": 0.0,
     "steady_state_error_pct_descriptive": 99.99840784717196,
-    "note": "CAN timeout commands zero terminal voltage. The loaded rotor approaches standstill; the small residual speed is a virtual friction/static-load model result, not a hardware measurement. Final recorded speed=0.048 rpm; final current=0 A."
+    "note": "CAN timeout commands zero terminal voltage. The loaded rotor approaches standstill; the small residual speed is the friction/static-load model result. Final recorded speed=0.048 rpm; final current=0 A."
   },
   {
     "scenario": "SIM22",
@@ -288,7 +288,7 @@
   {
     "scenario": "SIM23",
     "name": "Active braking",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -301,7 +301,7 @@
   {
     "scenario": "SIM24",
     "name": "Progressive reversal",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,
@@ -314,7 +314,7 @@
   {
     "scenario": "SIM25",
     "name": "Dynamic operating cycle",
-    "status": "EXECUTED VIRTUAL SCENARIO",
+    "status": "COMPUTED SCENARIO",
     "expected_fault": "NONE",
     "observed_fault": "NONE",
     "fault_detection_s": null,

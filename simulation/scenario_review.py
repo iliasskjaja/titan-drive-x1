@@ -56,7 +56,7 @@ def main() -> None:
             if len(after):
                 note += f" Final recorded speed={after['speed_rpm'].iloc[-1]:.3f} rpm; final current={after['current_A'].iloc[-1]:.6g} A."
         else:
-            status = "EXECUTED VIRTUAL SCENARIO"
+            status = "COMPUTED SCENARIO"
             note = "No injected deterministic fault. Apply the scenario-specific metric scope before comparing step-response indicators."
         rows.append({
             "scenario": scenario.sid, "name": scenario.name, "status": status,
@@ -76,7 +76,7 @@ def main() -> None:
         "- SIM18 and SIM19 inject no load. After the voltage latch, the unloaded rotor coasts down through viscous friction; a nonzero final speed is physically consistent with the model.",
         "- SIM14 is an intentionally infeasible overload: 0.25 N m equals the 5 A stall torque before friction. Its zero speed and 100% static error are expected outcomes, not hidden failures.",
         "- SIM20 records OVERCURRENT because the 6 A latch preempts the 150 ms rotor-blocked persistence detector. The rotor-blocked detector is tested separately in the automated suite.",
-        "- SIM21 has a small residual speed from the simplified friction/static-load model. It is not a hardware measurement.",
+        "- SIM21 has a small residual speed from the simplified friction/static-load model.",
         "- Step-response metrics are only reported for qualifying steps. Fault scenarios and modulation segments use descriptive speed/error indices.", "",
         "## Executed outcomes", "",
         "| ID | Observed fault | Detection (s) | Max \\|V\\| after latch (V) | Final speed (rpm) | Interpretation |",
@@ -86,7 +86,7 @@ def main() -> None:
         lines.append(f"| {row['scenario']} | {row['observed_fault']} | {number(row['fault_detection_s'])} | {number(row['max_abs_command_voltage_after_fault_V'])} | {number(row['final_speed_rpm'])} | {row['status']} |")
     lines += ["", "## Original inertia baseline", "",
               "The original `J=0.0002 kg·m²` hypothesis is retained in `INITIAL_MOTOR`. `simulation/original_inertia_analysis.py` executed separate original-J and adapted-J cases without replacing the nominal CSV files. See `simulation/results/original_inertia/`.", "",
-              "The analytical minimum loaded-start lower bound is approximately 0.553 s for the original inertia and 0.277 s for the adapted virtual inertia. The executed SIM02 settling times are approximately 0.542–0.545 s and 0.274 s respectively; the adaptation is therefore explicit and reviewable.", "",
+              "The analytical minimum loaded-start lower bound is approximately 0.553 s for the original inertia and 0.277 s for the adapted inertia. The executed SIM02 settling times are approximately 0.542–0.545 s and 0.274 s respectively; the adaptation is therefore explicit and reviewable.", "",
               "## Review conclusion", "",
               "The remaining nonzero speeds after a fault follow directly from the test conditions. The software acceptance criterion is zero commanded voltage after a latch; mechanical stopping time and braking torque are dimensioned in the power-stage design.", ""]
     (OUT / "Scenario_Review.md").write_text("\n".join(lines), encoding="utf-8")

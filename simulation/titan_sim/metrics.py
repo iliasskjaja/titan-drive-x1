@@ -110,11 +110,11 @@ def compute_metrics(data: dict[str, np.ndarray], scenario: Any,
 
     fault_scenario = scenario.expected_fault != "NONE"
     review_notes = {
-        "SIM14": "INFEASIBLE OVERLOAD: at the 5 A reference limit, Kt*I=0.25 N m equals the applied load before friction; zero speed and 100% static error are expected, not a hidden passing result.",
+        "SIM14": "INFEASIBLE OVERLOAD: at the 5 A reference limit, Kt*I=0.25 N m equals the applied load before friction; zero speed and 100% static error are expected for this load.",
         "SIM18": "UNDERVOLTAGE latch commands zero terminal voltage. With zero injected load, the unloaded rotor coasts down through friction; zero voltage does not mean zero speed.",
         "SIM19": "OVERVOLTAGE latch commands zero terminal voltage. With zero injected load, the unloaded rotor coasts down through friction; zero voltage does not mean zero speed.",
         "SIM20": "The 6 A overcurrent latch fires before the 150 ms rotor-blocked persistence detector. OVERCURRENT is the expected first deterministic fault; rotor-blocked logic remains independently tested.",
-        "SIM21": "CAN timeout commands zero terminal voltage. The loaded rotor approaches standstill; the small residual speed is a virtual friction/static-load model result, not a hardware measurement.",
+        "SIM21": "CAN timeout commands zero terminal voltage. The loaded rotor approaches standstill; the small residual speed is the friction/static-load model result.",
     }
     post_fault_speed = float(speed[-1]) if fault_indices.size else None
     requirements = {

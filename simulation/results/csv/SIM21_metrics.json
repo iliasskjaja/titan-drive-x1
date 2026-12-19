@@ -34,7 +34,7 @@
   "safe_stop_definition": "Maximum absolute commanded terminal voltage after the first latch; this is not proof of zero rotor speed.",
   "post_fault_final_speed_rpm": 0.047762487624019766,
   "rotor_stopped_at_end": true,
-  "scenario_review_note": "CAN timeout commands zero terminal voltage. The loaded rotor approaches standstill; the small residual speed is a virtual friction/static-load model result, not a hardware measurement.",
+  "scenario_review_note": "CAN timeout commands zero terminal voltage. The loaded rotor approaches standstill; the small residual speed is the friction/static-load model result.",
   "metrics_scope": "fault detection and safe stop; speed indices are descriptive only",
   "static_error_lt_2pct": null,
   "overshoot_lt_10pct": null,

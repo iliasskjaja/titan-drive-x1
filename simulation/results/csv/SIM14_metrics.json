@@ -34,7 +34,7 @@
   "safe_stop_definition": "Maximum absolute commanded terminal voltage after the first latch; this is not proof of zero rotor speed.",
   "post_fault_final_speed_rpm": null,
   "rotor_stopped_at_end": null,
-  "scenario_review_note": "INFEASIBLE OVERLOAD: at the 5 A reference limit, Kt*I=0.25 N m equals the applied load before friction; zero speed and 100% static error are expected, not a hidden passing result.",
+  "scenario_review_note": "INFEASIBLE OVERLOAD: at the 5 A reference limit, Kt*I=0.25 N m equals the applied load before friction; zero speed and 100% static error are expected for this load.",
   "metrics_scope": "whole trajectory",
   "static_error_lt_2pct": false,
   "overshoot_lt_10pct": true,

@@ -76,13 +76,13 @@ def main() -> None:
     for ax in axes:
         ax.grid(True, alpha=0.25)
         ax.legend(fontsize=8)
-    fig.suptitle("EXECUTED VIRTUAL BASELINE — original J=0.0002 kg·m² retained", color="#0B1F33")
+    fig.suptitle("COMPUTED BASELINE — original J=0.0002 kg·m² retained", color="#0B1F33")
     fig.tight_layout()
     fig.savefig(OUT / "original_inertia_comparison.png", dpi=180, bbox_inches="tight")
     fig.savefig(OUT / "original_inertia_comparison.svg", bbox_inches="tight")
     plt.close(fig)
     summary = {
-        "status": "COMPLETED — EXECUTED VIRTUAL BASELINE",
+        "status": "COMPUTED BASELINE",
         "original_J_kg_m2": INITIAL_MOTOR.J,
         "adapted_J_kg_m2": NOMINAL_MOTOR.J,
         "original_analytical_minimum_loaded_start_s": _minimum_loaded_start_time(INITIAL_MOTOR, NOMINAL_CONFIG),
