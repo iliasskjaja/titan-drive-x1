@@ -293,9 +293,10 @@ def figure_sil():
     ax2.plot(df["time_s"], err * 1e3, color=INK, linewidth=0.8)
     ax2.axhline(0.0, color=GRAY, linewidth=0.5)
     ax2.set_xlabel("temps (s)")
-    ax2.set_ylabel("écart de vitesse (mtr/min)")
+    ax2.set_ylabel(r"écart de vitesse ($10^{-3}$ tr/min)")
     ax2.set_ylim(-6.5, 6.5)
-    ax2.text(0.03, 0.9, "écart maximal %.2f mtr/min" % (summ["max_abs_speed_error_rpm"] * 1e3),
+    peak = ("%.1f" % (summ["max_abs_speed_error_rpm"] * 1e3)).replace(".", ",")
+    ax2.text(0.03, 0.9, r"écart maximal $%s\times10^{-3}$ tr/min" % peak,
              transform=ax2.transAxes, fontsize=7.2, color=GRAY, va="top")
 
     save(fig, "fig_sil.pdf")

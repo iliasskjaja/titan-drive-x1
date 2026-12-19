@@ -130,9 +130,16 @@ logicielle. Aucune valeur n'a été recopiée à la main depuis une note de calc
 Trois contraintes fixent le reste : un bus de 24 V, une puissance d'entrée de 120 W et une vitesse
 maximale de 3000 tr/min, soit 314,16 rad/s. Avec $K_e = 0{,}05$~V$\cdot$s/rad, la force électromotrice
 à pleine vitesse vaut 15,71 V. À 5 A, la chute ohmique dans $R = 0{,}6~\Omega$ ajoute 3,00 V, ce qui
-porte la tension moyenne nécessaire à 18,71 V. Il reste 5,29 V sous le bus, de quoi absorber les
-chutes de l'étage de puissance et une baisse de l'alimentation jusqu'au seuil de sous-tension de
-16 V sans perdre la régulation.
+porte la tension moyenne nécessaire à 18,71 V. Il reste 5,29 V sous le bus pour absorber les chutes
+de conduction et de commutation de l'étage de puissance et une baisse de l'alimentation. Cette marge
+fixe la limite réelle du point de fonctionnement : le pont ne peut pas délivrer une tension moyenne
+supérieure à celle de son bus, si bien qu'en dessous d'environ 18,7~V, majorés des pertes de l'étage,
+la pleine vitesse à 5~A n'est plus atteignable, quelle que soit la commande. À 18~V de bus, le courant
+disponible à 3000~tr/min tombe à $(18 - 15{,}71)/0{,}6 \approx 3{,}8$~A : le scénario SIM06, qui
+abaisse le bus à 18~V sous le couple nominal, tient donc encore la consigne, mais il ne la tiendrait
+plus à pleine charge. Le seuil de sous-tension de 16~V est une protection, pas une garantie de
+régulation : il coupe l'étage avant que le bus ne s'effondre, et il se situe sous la limite de
+régulation à pleine vitesse.
 
 Le couple électromagnétique vaut $K_t I = 0{,}25$~N$\cdot$m à 5 A, soit le double du couple nominal
 retenu pour la charge, 0,12~N$\cdot$m. À ce point de fonctionnement la puissance utile est de
@@ -675,7 +682,8 @@ la boucle de vitesse est dimensionnée par le rapport $J/K_t$, mais l'erreur sta
 l'intégrateur, quelle que soit l'inertie.
 
 Les imperfections de mesure et de calcul sont absorbées sans dégradation notable. Le bruit de mesure
-(SIM10) fait monter l'erreur à 0,21~\% et le courant maximal à 5,03~A, la quantification du codeur
+(SIM10) fait monter l'erreur à 0,21~\% et le courant maximal à 5,03~A, soit 0,6~\% au-dessus de la
+consigne plafonnée à 5~A, la quantification du codeur
 (SIM12) donne 0,22~\% et un retard de trois périodes de courant, soit 150~$\mu$s (SIM13), ne change
 rien à la stabilité. C'est ce qu'on attend d'une boucle de courant à 20~kHz : un retard de 150~$\mu$s
 reste très inférieur à la période d'échantillonnage de la boucle externe.
@@ -730,12 +738,13 @@ commande.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_sil.pdf}
 \caption{Contrôleur C compilé contre référence Python. À gauche, la superposition sur la montée en
-vitesse ; à droite, l'écart de vitesse, dont le maximum vaut 4,79~mtr/min.}
+vitesse ; à droite, l'écart de vitesse, dont le maximum vaut $4{,}8\times10^{-3}$~tr/min.}
 \label{fig:sil}
 \end{figure}
 
-Les écarts maximaux sont de 4,79~mtr/min sur la vitesse, 0,24~mA sur le courant et 0,17~mV sur la
-tension de commande, pour des tolérances fixées à 1~tr/min, 50~mA et 50~mV. L'écart de vitesse n'est
+Les écarts maximaux sont de 0,0048~tr/min sur la vitesse, 0,24~mA sur le courant et 0,17~mV sur la
+tension de commande, pour des tolérances fixées à 1~tr/min, 50~mA et 50~mV ; l'écart quadratique
+moyen de vitesse vaut 0,0022~tr/min. L'écart de vitesse n'est
 pas du bruit de calcul : il vient de la quantification du codeur, qui décale d'un cran la mesure
 utilisée par l'un des deux contrôleurs. La comparaison valide donc l'implémentation C, y compris
 l'anti-emballement, les saturations et l'ordre des opérations, dans la limite de la résolution des
@@ -791,9 +800,10 @@ Vitesse nominale 3000~tr/min & 2999,9~tr/min (SIM01) & 0,002~\% \\
 Erreur statique $<$ 2~\% & 0,28~\% au plus (SIM25) & conforme \\
 Dépassement $<$ 10~\% & 1,62~\% au plus (SIM03) & conforme \\
 Réponse $<$ 500~ms & 148~ms à vide, 274~ms en charge & conforme \\
-Courant $<$ 5~A & 5,03~A au plus, bruit compris (SIM10) & $+0{,}6$~\% \\
+Consigne de courant $\le$ 5~A & 5,000~A, saturation tenue (SIM14) & conforme \\
+Courant vrai sous le seuil de 6~A & 5,03~A au plus (SIM10) & 16~\% de marge \\
 Détection d'un défaut & 0,5~ms à 100~ms selon le défaut & conforme \\
-Écart contrôleur C / référence & 4,79~mtr/min & tolérance 1~tr/min \\
+Écart contrôleur C / référence & 0,0048~tr/min & tolérance 1~tr/min \\
 \bottomrule
 \end{tabular}
 \end{table}
