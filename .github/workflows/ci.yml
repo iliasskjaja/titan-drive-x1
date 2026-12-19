@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas matplotlib scipy scikit-learn joblib pytest cantools python-can openpyxl
+
+      - name: Build portable C controller and run unit tests
+        run: make -C firmware clean test
+
+      - name: Run SIM01-SIM25
+        run: PYTHONPATH=simulation python3 -m titan_sim.run_simulations
+
+      - name: Software-in-the-loop comparison
+        run: PYTHONPATH=simulation python3 -m titan_sim.sil_validation
+
+      - name: CAN codec on isolated virtual bus
+        run: |
+          PYTHONPATH=simulation python3 can/can_simulator.py
+          PYTHONPATH=simulation python3 can/can_c_interop.py
+
+      - name: Automated validation suite
+        run: PYTHONPATH=simulation pytest -q validation/test_validation.py

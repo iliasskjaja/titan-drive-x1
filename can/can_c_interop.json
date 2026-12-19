@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "scope": "Host-compiled C codec checked against cantools and the DBC definition",
+  "dbc": "TitanDrive.dbc",
+  "c_library": "/workspace/titan/repo/titan-drive-x1/firmware/build/libtitan_control.so",
+  "c_library_sha256": "9efe7a67212e072a9aefcdc9ce5058a028c29856315d86dc14fb03600f0acd22",
+  "checks": [
+    {
+      "check": "C_encode_3000",
+      "status": "PASS",
+      "detail": "C return=1"
+    },
+    {
+      "check": "DBC_decode_C_command_3000",
+      "status": "PASS",
+      "detail": "DBC={'Enable': 1, 'Direction': 0, 'CommandRpm': 3000, 'CurrentLimit': 5.0}; expected={'Enable': 1, 'Direction': 0, 'CommandRpm': 3000, 'CurrentLimit': 5.0}; payload=01b80bf401000000"
+    },
+    {
+      "check": "C_encode_-1500",
+      "status": "PASS",
+      "detail": "C return=1"
+    },
+    {
+      "check": "DBC_decode_C_command_-1500",
+      "status": "PASS",
+      "detail": "DBC={'Enable': 1, 'Direction': 1, 'CommandRpm': -1500, 'CurrentLimit': 5.0}; expected={'Enable': 1, 'Direction': 1, 'CommandRpm': -1500, 'CurrentLimit': 5.0}; payload=0324faf401000000"
+    },
+    {
+      "check": "C_decode_DBC_command",
+      "status": "PASS",
+      "detail": "C={'Enable': 1, 'Direction': 1, 'CommandRpm': -1500, 'CurrentLimit': 4.25}; expected={'Enable': 1, 'Direction': 1, 'CommandRpm': -1500, 'CurrentLimit': 4.25}; payload=0324faa901000000"
+    },
+    {
+      "check": "C_encode_motor_status",
+      "status": "PASS",
+      "detail": "C return=1"
+    },
+    {
+      "check": "DBC_decode_C_motor_status",
+      "status": "PASS",
+      "detail": "DBC={'SpeedRpm': -2995, 'Current': -3.02, 'Torque': 0.151, 'State': 4, 'FaultActive': 0}; expected={'SpeedRpm': -2995, 'Current': -3.02, 'Torque': 0.151, 'State': 4, 'FaultActive': 0}; payload=4df4d2fe97000400"
+    },
+    {
+      "check": "C_decode_DBC_motor_status",
+      "status": "PASS",
+      "detail": "C={'SpeedRpm': 2995, 'Current': 3.02}; expected speed=2995 current=3.02"
+    },
+    {
+      "check": "C_reject_limit_over_5A",
+      "status": "PASS",
+      "detail": "C return=0"
+    },
+    {
+      "check": "C_codec_copies_identical",
+      "status": "PASS",
+      "detail": "C and can copies match"
+    }
+  ],
+  "check_count": 10,
+  "bus": "isolated virtual bus"
+}

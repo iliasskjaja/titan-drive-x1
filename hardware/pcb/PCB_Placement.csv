@@ -1,0 +1,15 @@
+RefDes,Footprint,X_mm,Y_mm,Layer,Side,Status,Notes
+F1,FUSE_5x20,15,15,F.Cu,Top,CONCEPT,Power input
+D1,SMB,28,15,F.Cu,Top,CONCEPT,TVS
+C1,CP_Radial_DCLink,42,18,F.Cu,Top,CONCEPT,DC-link
+Q1,TO-220,48,30,F.Cu,Top,CONCEPT,High-side leg A
+Q3,TO-220,48,52,F.Cu,Top,CONCEPT,Low-side leg A
+Q2,TO-220,72,30,F.Cu,Top,CONCEPT,High-side leg B
+Q4,TO-220,72,52,F.Cu,Top,CONCEPT,Low-side leg B
+DRV1,MSOP-8,48,40,F.Cu,Top,CONCEPT,Near Q1/Q3
+DRV2,MSOP-8,72,40,F.Cu,Top,CONCEPT,Near Q2/Q4
+RS1,R_2512_Kelvin,60,65,F.Cu,Top,CONCEPT,Kelvin current return
+MCU1,LQFP64,75,20,F.Cu,Top,CONCEPT,Analog/control zone
+U1,SOIC-8,82,28,F.Cu,Top,CONCEPT,Current amplifier
+U4,SOIC-8,88,48,F.Cu,Top,CONCEPT,CAN transceiver
+ENC1,CONN_4PIN,90,58,F.Cu,Top,CONCEPT,Encoder connector

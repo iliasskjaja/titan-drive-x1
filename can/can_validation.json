@@ -1,0 +1,67 @@
+{
+  "dbc": "TitanDrive.dbc",
+  "dbc_loaded": true,
+  "message_count": 8,
+  "virtual_bus": "python-can virtual, isolated channel titan_virtual_isolated",
+  "frames_roundtrip": 8,
+  "status": "PASS",
+  "results": [
+    {
+      "message": "DriveCommand",
+      "id_hex": "0x100",
+      "dlc": 8,
+      "roundtrip": "PASS",
+      "data_hex": "0124faf401000000"
+    },
+    {
+      "message": "MotorStatus",
+      "id_hex": "0x101",
+      "dlc": 8,
+      "roundtrip": "PASS",
+      "data_hex": "b30b2e0197000400"
+    },
+    {
+      "message": "ElectricalMeasurements",
+      "id_hex": "0x102",
+      "dlc": 8,
+      "roundtrip": "PASS",
+      "data_hex": "6009d6062e01841c"
+    },
+    {
+      "message": "ThermalMeasurements",
+      "id_hex": "0x103",
+      "dlc": 8,
+      "roundtrip": "PASS",
+      "data_hex": "a901590601000000"
+    },
+    {
+      "message": "FaultStatus",
+      "id_hex": "0x104",
+      "dlc": 8,
+      "roundtrip": "PASS",
+      "data_hex": "0000000000000000"
+    },
+    {
+      "message": "DiagnosticStatus",
+      "id_hex": "0x105",
+      "dlc": 8,
+      "roundtrip": "PASS",
+      "data_hex": "0107020200000000"
+    },
+    {
+      "message": "ControllerParameters",
+      "id_hex": "0x106",
+      "dlc": 8,
+      "roundtrip": "PASS",
+      "data_hex": "b004201c58025802"
+    },
+    {
+      "message": "Heartbeat",
+      "id_hex": "0x107",
+      "dlc": 8,
+      "roundtrip": "PASS",
+      "data_hex": "07d2040000010000"
+    }
+  ],
+  "bus": "isolated virtual bus"
+}

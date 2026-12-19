@@ -1,0 +1,51 @@
+VERSION "TITAN DRIVE X1 1.0"
+NS_ :
+BS_:
+BU_: TITAN_ECU HOST
+
+BO_ 256 DriveCommand: 8 HOST
+ SG_ Enable : 0|1@1+ (1,0) [0|1] "" TITAN_ECU
+ SG_ Direction : 1|1@1+ (1,0) [0|1] "" TITAN_ECU
+ SG_ CommandRpm : 8|16@1- (1,0) [-3000|3000] "rpm" TITAN_ECU
+ SG_ CurrentLimit : 24|16@1+ (0.01,0) [0|5] "A" TITAN_ECU
+
+BO_ 257 MotorStatus: 8 TITAN_ECU
+ SG_ SpeedRpm : 0|16@1- (1,0) [-3000|3000] "rpm" HOST
+ SG_ Current : 16|16@1- (0.01,0) [-5|5] "A" HOST
+ SG_ Torque : 32|16@1- (0.001,0) [-0.25|0.25] "Nm" HOST
+ SG_ State : 48|8@1+ (1,0) [0|7] "" HOST
+ SG_ FaultActive : 56|1@1+ (1,0) [0|1] "" HOST
+
+BO_ 258 ElectricalMeasurements: 8 TITAN_ECU
+ SG_ Vbus : 0|16@1+ (0.01,0) [0|40] "V" HOST
+ SG_ Vmotor : 16|16@1- (0.01,0) [-40|40] "V" HOST
+ SG_ Current : 32|16@1- (0.01,0) [-6|6] "A" HOST
+ SG_ DutyCycle : 48|16@1+ (0.01,0) [0|100] "percent" HOST
+
+BO_ 259 ThermalMeasurements: 8 TITAN_ECU
+ SG_ Temperature : 0|16@1+ (0.1,0) [0|150] "degC" HOST
+ SG_ EstimatedLoss : 16|16@1+ (0.01,0) [0|200] "W" HOST
+ SG_ ThermalStatus : 32|8@1+ (1,0) [0|3] "" HOST
+
+BO_ 260 FaultStatus: 8 TITAN_ECU
+ SG_ FaultCode : 0|16@1+ (1,0) [0|8] "" HOST
+ SG_ FaultLatched : 16|1@1+ (1,0) [0|1] "" HOST
+ SG_ ResetRequest : 17|1@1+ (1,0) [0|1] "" HOST
+ SG_ EventCount : 32|16@1+ (1,0) [0|65535] "" HOST
+
+BO_ 261 DiagnosticStatus: 8 TITAN_ECU
+ SG_ DiagnosticStatus : 0|8@1+ (1,0) [0|255] "" HOST
+ SG_ HeartbeatCounter : 8|8@1+ (1,0) [0|255] "" HOST
+ SG_ EncoderStatus : 16|8@1+ (1,0) [0|3] "" HOST
+ SG_ SensorStatus : 24|8@1+ (1,0) [0|3] "" HOST
+
+BO_ 262 ControllerParameters: 8 HOST
+ SG_ KpCurrent : 0|16@1+ (0.001,0) [0|10] "" TITAN_ECU
+ SG_ KiCurrent : 16|16@1+ (0.1,0) [0|6553.5] "" TITAN_ECU
+ SG_ KpSpeed : 32|16@1+ (0.001,0) [0|10] "" TITAN_ECU
+ SG_ KiSpeed : 48|16@1+ (0.001,0) [0|10] "" TITAN_ECU
+
+BO_ 263 Heartbeat: 8 TITAN_ECU
+ SG_ Counter : 0|8@1+ (1,0) [0|255] "" HOST
+ SG_ UptimeSeconds : 8|32@1+ (1,0) [0|4294967295] "s" HOST
+ SG_ Status : 40|8@1+ (1,0) [0|255] "" HOST

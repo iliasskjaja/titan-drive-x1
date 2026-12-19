@@ -1,0 +1,5 @@
+{
+  "automated_pass": 60,
+  "automated_fail": 0,
+  "source": "pytest_results.xml"
+}

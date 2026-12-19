@@ -1,0 +1,16 @@
+Function,STM32G474RE Pin,Peripheral,Direction,Initial Design,Validation Status
+PWM phase A,TIM1_CH1 PA8,TIM1,Output,"20 kHz center-aligned PWM candidate; verify dead-time and polarity",Candidate — confirm on target
+PWM phase B,TIM1_CH2 PA9,TIM1,Output,"20 kHz center-aligned PWM candidate; verify dead-time and polarity",Candidate — confirm on target
+Low-side phase A,TIM1_CH1N PB13,TIM1,Output,"Complementary candidate; verify bootstrap and dead-time",Candidate — confirm on target
+Low-side phase B,TIM1_CH2N PB14,TIM1,Output,"Complementary candidate; verify bootstrap and dead-time",Candidate — confirm on target
+Current sense high side,ADC1_IN1 PA1,ADC1,Analog input,"INA240A1 bidirectional current candidate; calibration required",Candidate — confirm on target
+DC bus voltage,ADC1_IN2 PA2,ADC1,Analog input,"Divider ratio must respect ADC full scale",Candidate — confirm on target
+Motor temperature NTC,ADC1_IN3 PA3,ADC1,Analog input,"10k NTC divider; thermal thresholds",Candidate — confirm on target
+Encoder A,QUAD1_CH1 PB6,TIM4,Input,"Quadrature encoder candidate",Candidate — confirm on target
+Encoder B,QUAD1_CH2 PB7,TIM4,Input,"Quadrature encoder candidate",Candidate — confirm on target
+CAN transmit,CAN_TX PB9,CAN,Output,"500 kbit/s isolated CAN bench candidate",Candidate — confirm on target
+CAN receive,CAN_RX PB8,CAN,Input,"500 kbit/s isolated CAN bench candidate",Candidate — confirm on target
+UART transmit,UART2_TX PA2 alternate remap,USART2,Output,"115200 baud telemetry candidate; resolve PA2 ADC conflict in final schematic",Candidate — confirm on target
+UART receive,UART2_RX PA3 alternate remap,USART2,Input,"115200 baud telemetry candidate; resolve PA3 ADC conflict in final schematic",Candidate — confirm on target
+Independent enable,GPIO PB0,GPIO,Output,"Hardware gate-driver enable candidate; independent fault stop",Candidate — confirm on target
+Fault input,GPIO PB1,GPIO,Input,"Gate-driver fault/status candidate",Candidate — confirm on target

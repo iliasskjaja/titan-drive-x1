@@ -1,0 +1,5 @@
+Layer,Material,Copper_oz,IntendedUse,Status
+L1,Prepreg / signal,1,Signals and local power,CONCEPT
+L2,Ground plane,2,Solid return / EMC reference,CONCEPT
+L3,Power plane / signals,2,24 V / 12 V distribution,CONCEPT
+L4,Signal / ground,1,Low-speed signals and ground,CONCEPT

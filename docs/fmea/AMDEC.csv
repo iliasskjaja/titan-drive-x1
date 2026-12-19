@@ -1,0 +1,19 @@
+ID,Fonction,Mode de défaillance,Cause,Effet,Gravité S,Occurrence O,Détection D,RPN,Action corrective / préventive,Statut et preuve
+F-01,Alimentation 24 V,Tension trop basse,Chute de bus ou défaut source,Perte de couple / arrêt,7,4,3,84,Seuil ADC 16 V + verrouillage logicielle,Simulé — SIM06/SIM18
+F-02,Alimentation 24 V,Tension trop élevée,Régulation source / regen,Endommagement composants,9,3,3,81,TVS 33 V + seuil 28 V + revue énergie,Revue de conception
+F-03,Pont en H,Surintensité,Blocage rotor / court-circuit,Chauffe MOSFET / moteur,9,4,2,72,"Limite 5 A, latch 6 A, arrêt matériel indépendant",Simulé — SIM16/SIM20
+F-04,Pont en H,Shoot-through,Temps mort insuffisant,Court-circuit bus,10,2,4,80,Dead-time driver + revue PCB + oscilloscope,Revue de conception
+F-05,Capteur courant,Perte de mesure,INA240 / connexion / alimentation,Régulation non sûre,9,3,2,54,Indicateur capteur + latch + arrêt,Simulé — SIM15
+F-06,Capteur courant,Erreur de gain/décalage,"Shunt, filtrage, ADC",Erreur de consigne,6,4,4,96,Calibration et mesure de référence,Revue de conception
+F-07,Encodeur,Perte du signal,Câble / connecteur / alimentation,Perte de vitesse,8,3,2,48,Indicateur encodeur + latch,Simulé — SIM22
+F-08,Encodeur,Quantification excessive,PPR ou cadence insuffisante,Erreur de speed loop,5,4,4,80,"1000 PPR x4, 1 kHz — validate on target",Simulé — SIM12
+F-09,Température,Surchauffe moteur/MOSFET,"Charge, ventillation, sensor",Dégradation / arrêt,9,3,3,81,NTC + seuil 85 °C + thermal review,Simulé — SIM17
+F-10,CAN,Perte heartbeat,"Bus, transceiver, terminaison",Commande obsolète,8,3,3,72,Timeout 100 ms + latch,Bus virtuel PASS
+F-11,CAN,Mauvais format DBC,Incohérence C/DBC,Commande incorrecte,8,2,2,32,Codec C aligné + 10 interop checks,HOST PASS — no vehicle connected
+F-12,UART,Telemetry corruption,Baudrate / DMA / pin conflict,Diagnostic incorrect,4,4,4,64,115200 baud + resolve pinout,Revue de conception
+F-13,Logiciel,Windup PI,Saturation prolongée,Overshoot / instabilité,7,3,3,63,Conditional integration + saturation tests,PASS — unit and SIM tests
+F-14,Modèle,Paramètre inertia incorrect,Hypothèse J initiale,Réponse trop lente,6,4,3,72,Original J baseline + adapted J documented,Simulé — comparaison d’inerties
+F-15,IA diagnostic,Fausse confiance,Données simulées limitées,Mauvaise décision,8,5,4,160,AI supplementary only; deterministic faults authoritative,Données simulées
+F-16,PCB,Retour analogique bruité,Route power/analog commune,Mesures erronées,7,3,4,84,Kelvin + zone analogique + DRC,Revue de conception
+F-17,Sécurité,Arrêt uniquement logiciel,PWM nul mais rotor en roue libre,Mouvement résiduel,9,3,4,108,Indépendant hardware stop required,Revue de conception
+F-18,Documentation,Perte de traçabilité,Résultats non reliés à l’artefact exécuté,Décision non justifiée,8,3,2,48,"Artefacts CSV, JSON et journaux conservés",Documenté

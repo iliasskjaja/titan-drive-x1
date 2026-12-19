@@ -1,0 +1,67 @@
+{
+  "strategy_comparison": [
+    {
+      "strategy": "open_loop",
+      "speed_final_rpm": 0.0,
+      "steady_state_error_pct": 100.0,
+      "max_abs_current_A": 6.58851435093554,
+      "fault_code": "OVERCURRENT"
+    },
+    {
+      "strategy": "simple_pi",
+      "speed_final_rpm": 0.0,
+      "steady_state_error_pct": 100.0,
+      "max_abs_current_A": 6.093648171325844,
+      "fault_code": "OVERCURRENT"
+    },
+    {
+      "strategy": "cascade",
+      "speed_final_rpm": 2994.7730395738554,
+      "steady_state_error_pct": 0.19793740681388955,
+      "max_abs_current_A": 4.933285337681703,
+      "fault_code": "NONE"
+    },
+    {
+      "strategy": "advanced",
+      "speed_final_rpm": 2994.8175297055705,
+      "steady_state_error_pct": 0.19624966249846995,
+      "max_abs_current_A": 5.000161819582109,
+      "fault_code": "NONE"
+    }
+  ],
+  "numerical_convergence": [
+    {
+      "dt_us": 50.0,
+      "final_speed_rpm": 2994.8175295779965,
+      "final_current_A": 3.0283179806269427,
+      "settling_time_2pct_s": 0.274,
+      "IAE_rad_s": 23.625403703557616,
+      "max_abs_current_A": 5.000142082642658,
+      "final_speed_change_from_coarsest_rpm": 0.0
+    },
+    {
+      "dt_us": 25.0,
+      "final_speed_rpm": 2994.8175297055705,
+      "final_current_A": 3.028317980627282,
+      "settling_time_2pct_s": 0.274,
+      "IAE_rad_s": 23.62541520567966,
+      "max_abs_current_A": 5.000161819582109,
+      "final_speed_change_from_coarsest_rpm": 1.2757391232298687e-07
+    },
+    {
+      "dt_us": 12.5,
+      "final_speed_rpm": 2994.8175296422996,
+      "final_current_A": 3.0283179806273237,
+      "settling_time_2pct_s": 0.274,
+      "IAE_rad_s": 23.62540949174185,
+      "max_abs_current_A": 5.000161819580546,
+      "final_speed_change_from_coarsest_rpm": 6.430309440474957e-08
+    }
+  ],
+  "sensitivity_realizations": 30,
+  "monte_carlo_realizations": 100,
+  "monte_carlo_error_mean_pct": 0.716396231923807,
+  "monte_carlo_error_max_pct": 1.2554362334253255,
+  "monte_carlo_fault_count": 0,
+  "note": "All values are computed from the executed simulations."
+}

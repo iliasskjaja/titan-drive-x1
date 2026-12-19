@@ -1,0 +1,66 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,booktabs,longtable,graphicx,hyperref,geometry}
+\geometry{margin=2cm}
+\title{TITAN DRIVE X1}
+\author{Iliass Kjaja}
+\date{19 décembre 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Rapport technique français. Simulations RK4, contrôleur C compilé sur hôte, bus CAN virtuel, jumeau numérique et tableau de bord de supervision.
+\end{abstract}
+\section{Statut et périmètre}
+Validation automatisée : 60 PASS, 0 FAIL .
+\section{Modèle moteur}
+\[ \frac{di}{dt}=\frac{u-Ri-K_e\omega}{L}, \qquad J\frac{d\omega}{dt}=K_t i-B\omega-T_{charge}. \]
+Paramètres : R=0,6 Ω, L=1 mH, Kt=Ke=0,05 en unités SI, B=0,0001 N·m·s/rad.
+\section{Contrôle cascade}
+Boucle courant 20 kHz et boucle vitesse 1 kHz, saturation et anti-windup par intégration conditionnelle. Gains adaptés : KpI=1,2, KiI=720, KpV=0,6, KiV=0,6.
+\section{Résultats SIM01–SIM25}
+\begin{longtable}{lrrrrrl}
+\toprule ID & Vitesse finale & Erreur (\%) & Stabilisation (s) & Dépassement (\%) & Max $|I|$ (A) & Défaut \\
+\midrule
+SIM01 & 2999.95 & 0.002 & 0.148 & 0.783 & 4.985 & NONE \\
+SIM02 & 2994.82 & 0.196 & 0.274 & 0.000 & 5.000 & NONE \\
+SIM03 & 1499.82 & 0.013 & 0.074 & 1.617 & 4.999 & NONE \\
+SIM04 & 2992.98 & 0.255 & 0.000 & N/A & 4.985 & NONE \\
+SIM05 & 3005.23 & 0.186 & 0.000 & N/A & 5.000 & NONE \\
+SIM06 & 2999.97 & 0.001 & 0.000 & N/A & 4.985 & NONE \\
+SIM07 & 2994.82 & 0.188 & 0.000 & N/A & 5.000 & NONE \\
+SIM08 & 2994.82 & 0.188 & 0.000 & N/A & 5.000 & NONE \\
+SIM09 & 2994.81 & 0.188 & 0.000 & N/A & 5.000 & NONE \\
+SIM10 & 2990.91 & 0.213 & 0.274 & 0.000 & 5.030 & NONE \\
+SIM11 & 2994.79 & 0.196 & 0.274 & 0.000 & 5.000 & NONE \\
+SIM12 & 2995.80 & 0.224 & 0.274 & 0.000 & 5.001 & NONE \\
+SIM13 & 2994.82 & 0.196 & 0.274 & 0.000 & 5.000 & NONE \\
+SIM14 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & NONE \\
+SIM15 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & CURRENT\_SENSOR\_LOST \\
+SIM16 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & OVERCURRENT \\
+SIM17 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & OVERTEMPERATURE \\
+SIM18 & 548.03 & 79.246 & N/A & 0.783 & 4.985 & UNDERVOLTAGE \\
+SIM19 & 548.03 & 79.246 & N/A & 0.783 & 4.985 & OVERVOLTAGE \\
+SIM20 & 0.00 & 100.000 & N/A & 0.000 & 6.170 & OVERCURRENT \\
+SIM21 & 0.05 & 99.998 & N/A & 0.000 & 5.000 & CAN\_TIMEOUT \\
+SIM22 & 0.00 & 100.000 & N/A & 0.000 & 5.000 & ENCODER\_LOST \\
+SIM23 & 0.00 & 0.000 & 0.147 & 0.000 & 5.000 & NONE \\
+SIM24 & -1500.02 & 0.001 & 0.000 & N/A & 4.985 & NONE \\
+SIM25 & 3008.19 & 0.282 & 0.000 & N/A & 5.000 & NONE \\
+\bottomrule
+\end{longtable}
+\section{SIL et CAN}
+SIL : écart vitesse maximal 0.004790826 tr/min. CAN virtuel : 8/8. Interopérabilité C/DBC : 10 contrôles PASS.
+\section{Jumeau et IA}
+Kalman vitesse RMS 1.317324 tr/min. SVM accuracy 0.774319, F1 pondéré 0.704097. Données simulées.
+\section{Limites}
+Non exécuté : STM32/FreeRTOS cible, PIL/HIL, matériel, ERC/DRC, ngspice, MATLAB/Simulink et compilation LaTeX. SIM14 est une surcharge infaisable ; après un latch, la tension de commande est nulle mais le rotor peut décélérer.
+\section{Références}
+\begin{thebibliography}{9}
+\bibitem{stm32} STMicroelectronics, STM32G474RE product page and datasheet, https://www.st.com/en/microcontrollers-microprocessors/stm32g474re.html.
+\bibitem{mosfet} Infineon, IRLZ44N product information, https://www.infineon.com/part/IRLZ44N.
+\bibitem{ina} Texas Instruments, INA240/INA240A1 information, https://www.ti.com/product/INA240.
+\bibitem{driver} Microchip, TC4426/TC4427/TC4428 datasheet, https://ww1.microchip.com/downloads/en/DeviceDoc/20001422G.pdf.
+\end{thebibliography}
+\end{document}

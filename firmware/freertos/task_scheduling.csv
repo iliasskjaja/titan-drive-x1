@@ -1,0 +1,8 @@
+Task,Type,Period (us),Deadline (us),WCET estimate (us),Priority,Stack depth (words),CPU estimate (%),Description
+Current control ISR,ISR,50,50,8,ISR,0,16.0,20 kHz hardware timer; portable controller
+Speed supervisor,Task,1000,1000,12,4,512,1.2,1 kHz divided reference/health coordinator
+CAN task,Task,10000,10000,30,3,512,0.3,100 ms heartbeat/status period
+Diagnostic task,Task / event,100000,1000,100,5,512,0.1,Budget assumes 10 events/s; queue-driven
+Thermal task,Task,10000,10000,50,2,384,0.5,100 ms NTC review
+Telemetry task,Task,10000,10000,200,1,512,2.0,100 ms UART queue consumer
+Logging task,Task,1000000,1000000,500,0,384,0.05,1 s bounded fault-log flush

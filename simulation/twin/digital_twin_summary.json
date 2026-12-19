@@ -1,0 +1,14 @@
+{
+  "reference_scenario": "SIM02",
+  "perturbation": "R +10%, J -10%",
+  "kalman_states": [
+    "current_A",
+    "speed_rad_s"
+  ],
+  "thermal_model": "simplified RC with estimated losses",
+  "kalman_speed_rms_error_rpm": 1.3173241274706409,
+  "kalman_current_rms_error_A": 0.015651247573528048,
+  "perturbed_speed_rms_difference_rpm": 52.32344363587715,
+  "samples": 5001,
+  "mode": "SIMULATION / SOFTWARE-IN-THE-LOOP"
+}

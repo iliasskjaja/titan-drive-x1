@@ -1,0 +1,44 @@
+{
+  "split_method": "complete source trajectories held out; scalers fitted on training data only",
+  "dataset_rows": 1104,
+  "train_rows": 847,
+  "test_rows": 257,
+  "train_groups": 21,
+  "test_groups": 9,
+  "models": [
+    {
+      "model": "SVM",
+      "accuracy": 0.77431906614786,
+      "precision_weighted": 0.6930229086875251,
+      "recall_weighted": 0.77431906614786,
+      "f1_weighted": 0.7040968227949362
+    },
+    {
+      "model": "LogisticRegression",
+      "accuracy": 0.7665369649805448,
+      "precision_weighted": 0.6425377646450757,
+      "recall_weighted": 0.7665369649805448,
+      "f1_weighted": 0.6952727184202092
+    },
+    {
+      "model": "RandomForest",
+      "accuracy": 0.7276264591439688,
+      "precision_weighted": 0.676484042060404,
+      "recall_weighted": 0.7276264591439688,
+      "f1_weighted": 0.6894866543791385
+    }
+  ],
+  "selected_model": "SVM",
+  "isolation_forest_anomaly_auc": 0.5368548876745598,
+  "classes": [
+    "CURRENT_SENSOR_FAULT",
+    "NORMAL",
+    "OVERLOAD",
+    "OVERTEMPERATURE",
+    "OVERVOLTAGE",
+    "PARAMETER_DEGRADATION",
+    "ROTOR_BLOCKED",
+    "UNDERVOLTAGE"
+  ],
+  "warning": "Deterministic protections remain authoritative; the classifier is a supplementary diagnostic layer."
+}

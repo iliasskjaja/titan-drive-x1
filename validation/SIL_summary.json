@@ -1,0 +1,21 @@
+{
+  "validation_type": "SIL \u2014 compiled C controller against Python plant/reference controller",
+  "duration_s": 1.5,
+  "c_library": "/workspace/titan/src/TITAN_DRIVE_X1/10_Embedded_C/build/libtitan_control.so",
+  "c_library_sha256": "9efe7a67212e072a9aefcdc9ce5058a028c29856315d86dc14fb03600f0acd22",
+  "samples_trajectory": 3001,
+  "samples_control": 30001,
+  "max_abs_voltage_error_V": 0.00017200477089929223,
+  "max_abs_current_reference_error_A": 0.00025121686252216335,
+  "max_abs_speed_error_rpm": 0.00479082552374166,
+  "rms_speed_error_rpm": 0.0022197168914831413,
+  "max_abs_current_error_A": 0.00023685435694442702,
+  "final_speed_error_rpm": 0.0008820522298265132,
+  "tolerances": {
+    "voltage_V": 0.05,
+    "current_reference_A": 0.05,
+    "speed_rpm": 1.0,
+    "current_A": 0.05
+  },
+  "status": "PASS"
+}

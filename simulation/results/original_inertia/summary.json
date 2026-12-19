@@ -1,0 +1,10 @@
+{
+  "status": "COMPLETED \u2014 EXECUTED VIRTUAL BASELINE",
+  "original_J_kg_m2": 0.0002,
+  "adapted_J_kg_m2": 0.0001,
+  "original_analytical_minimum_loaded_start_s": 0.5532494572541704,
+  "adapted_analytical_minimum_loaded_start_s": 0.2766247286270852,
+  "rows": 6,
+  "hardware_tested": false,
+  "interpretation": "The original inertia is not hidden or overwritten. The adapted virtual plant is a documented design choice; compare the executed cases before accepting the 500 ms requirement."
+}
